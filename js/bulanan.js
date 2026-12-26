@@ -10,14 +10,7 @@ function tglPanjang(s) { var m = String(s || '').match(/^(\d{4})-(\d\d)-(\d\d)/)
 function baris(t) { return String(t || '').split('\n').map(function (x) { return x.trim(); }).filter(Boolean); }
 
 function butirDariKegiatan(k) {
-  var u = [];
-  if (k.deskripsi) u.push(String(k.deskripsi).trim());
-  var info = [];
-  if (k.lokasi) info.push('Lokasi: ' + k.lokasi + '.');
-  if (k.pj) info.push('Penanggung jawab: ' + k.pj + '.');
-  if (+k.peserta) info.push('Peserta: ' + k.peserta + ' orang.');
-  if (info.length) u.push(info.join(' '));
-  return { b: 2, kid: k.id, nf: 3, judul: k.nama, tgl: tglPanjang(k.tanggal) + (k.jam ? ', ' + k.jam + ' WIB' : ''), uraian: u.join('\n').slice(0, 600) };
+  return { b: 2, kid: k.id, nf: 3, judul: k.nama, tgl: tglPanjang(k.tanggal) + (k.jam ? ', ' + k.jam + ' WIB' : ''), uraian: String(k.deskripsi || '').trim().slice(0, 600) };
 }
 function laporanBawaan(d) {
   var bln = d.daftar.filter(function (k) { return String(k.tanggal).slice(0, 7) === d.bulan; });
@@ -54,7 +47,7 @@ function slideKejadian(L, bulan) {
     (k.penanganan ? '<p>' + h(k.penanganan) + '</p>' : '') + (k.himbauan ? '<p class="him"><b>Himbauan:</b> ' + h(k.himbauan) + '</p>' : ''));
 }
 function slideButir(x, d) {
-  var ids = x.kid && x.nf > 0 ? (d.foto[x.kid] || []).slice(0, x.nf) : [], uraian = String(x.uraian || '');
+  var ids = x.kid && x.nf > 0 ? (d.foto[x.kid] || []).slice(0, x.nf) : [], uraian = baris(x.uraian).filter(function (t) { return !/^(Lokasi|Penanggung jawab|Peserta)\s*:/i.test(t); }).join('\n');
   return slide('butir' + (uraian.length > 400 ? ' pj' : ''), '<h2>' + h(x.judul) + '</h2>' + (x.tgl ? '<div class="tg">' + h(x.tgl) + '</div>' : '') +
     '<div class="ur">' + paragraf(uraian) + '</div>' +
     (ids.length ? '<div class="fotos n' + ids.length + '">' + ids.map(function (i) { return '<div class="ph" data-th="' + h(i) + '"></div>'; }).join('') + '</div>' : ''));
@@ -106,17 +99,50 @@ HAL.bulanan = {
 };
 
 /* Ganti thumbnail dengan foto resolusi penuh (HD), 3 sekaligus. Foto disimpan di cache selama sesi. */
-function fotoPenuh(el, kotak) {
-  var antre = kotak.slice(), jalan = [0, 1, 2].map(function () {
+function fotoPenuh(el, kotak, prog) {
+  var antre = kotak.slice(), selesai = 0, jalan = [0, 1, 2].map(function () {
     return (function lanjut() {
       var x = antre.shift(); if (!x || !el.isConnected) return Promise.resolve();
       return ambilBerkas('dok', x.getAttribute('data-th')).then(function (f) {
-        return new Promise(function (ok) { var i = new Image(); i.onload = i.onerror = ok; i.src = f.url; }).then(function () { if (x.isConnected) x.innerHTML = '<img alt="" src="' + f.url + '">'; });
-      }, function () { }).then(lanjut);
+        return new Promise(function (ok) { var i = new Image(); i.onload = i.onerror = ok; i.src = f.url; }).then(function () { if (x.isConnected) x.innerHTML = '<img alt="" src="' + f.url + '">'; if (prog) prog(++selesai, kotak.length); });
+      }, function () { if (prog) prog(++selesai, kotak.length); }).then(lanjut);
     })();
   });
   return Promise.all(jalan);
 }
+
+/* ---------- laporan tahunan (Januari - Desember) ---------- */
+var BLN3 = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+function bangunTahun(d, foto) {
+  var keg = d.kegiatan.slice().sort(function (a, b) { return String(a.tanggal) < String(b.tanggal) ? -1 : 1; }), s = [], per = BLN3.map(function () { return 0; });
+  keg.forEach(function (k) { per[+String(k.tanggal).slice(5, 7) - 1]++; });
+  var mx = Math.max.apply(null, per.concat([1])), tutup = baris('Pengurus Senkom Mitra Polri Reg. Tumbang Titi\nTerima Kasih\nالحمد لله جزاكم الله خيرا\nوالسلام عليكم ورحمة الله وبركاته');
+  s.push(slide('sampul', '<img class="lg" src="./logo.png" alt=""><h1>LAPORAN TAHUNAN</h1><h2>SENKOM MITRA POLRI</h2><div class="gar"></div><p class="wil">REG. TUMBANG TITI</p><p class="bln">Tahun ' + h(d.tahun) + '</p>'));
+  s.push(slide('rks', '<h2>RINGKASAN KEGIATAN ' + h(d.tahun) + '</h2><div class="rg"><div><b>' + keg.length + '</b><span>Total kegiatan</span></div><div><b>' + d.anggota + '</b><span>Anggota aktif</span></div><div><b>' + d.peserta + '</b><span>Total kehadiran</span></div><div><b>' + d.dokumentasi + '</b><span>Berkas dokumentasi</span></div></div>' +
+    '<div class="b12">' + per.map(function (n, i) { return '<div><s>' + (n || '') + '</s><i style="height:' + Math.round(n / mx * 70) + '%"></i><span>' + BLN3[i] + '</span></div>'; }).join('') + '</div>'));
+  keg.forEach(function (k) { s.push(slideButir(butirDariKegiatan(k), { foto: foto })); });
+  s.push(slide('penutup', '<img class="lg" src="./logo.png" alt="">' + '<p class="nm">' + h(tutup[0]) + '</p><h2>' + h(tutup[1]) + '</h2>' + tutup.slice(2).map(function (x) { return '<p class="ar" dir="auto">' + h(x) + '</p>'; }).join('')));
+  return s;
+}
+HAL.laporan = {
+  muat: function (q) { var t = /^\d{4}$/.test(q.tahun || '') ? q.tahun : ''; return [['laporan.data', t ? { tahun: t } : {}], ['lapbul.data', { bulan: (t || hariIni().slice(0, 4)) + '-01' }]]; },
+  gambar: function (el, d) {
+    var foto = d[1].foto; d = d[0]; el.classList.add('lb');
+    el.innerHTML = '<style>@page{size:338.67mm 190.5mm;margin:0}</style><div class="cetak-hilang stack"><div class="row between"><select class="in" id="th" style="width:auto" aria-label="Tahun">' + d.daftarTahun.map(function (t) { return '<option' + (t === d.tahun ? ' selected' : '') + '>' + h(t) + '</option>'; }).join('') + '</select><div class="row"><button class="btn" data-a="excel">' + ik('down') + ' Ekspor Excel</button><button class="btn utama" data-a="cetak">' + ik('file') + ' Cetak / PDF</button></div></div>' +
+      '<div class="muted small">Slide tersusun otomatis dari Januari sampai Desember. Untuk PDF: ketuk Cetak, pilih "Simpan sebagai PDF", dan matikan opsi header/footer.</div></div><div class="deck">' + bangunTahun(d, foto).join('') + '</div>';
+    $('#th', el).onchange = function () { location.hash = '#/laporan?tahun=' + this.value; };
+    aksiKlik(el, {
+      cetak: function (id, b) {
+        var t = b.innerHTML; b.disabled = true; b.textContent = 'Menyiapkan foto…';
+        lbThumb.then(function () { return fotoPenuh(el, $$('.ph[data-th]', el), function (n, total) { b.textContent = 'Menyiapkan foto ' + n + '/' + total; }); }).then(function () { b.disabled = false; b.innerHTML = t; window.print(); });
+      },
+      excel: function () {
+        unduh(xlsx('Laporan ' + d.tahun, [['LAPORAN TAHUNAN ' + d.tahun + ' - SENKOM REG. TUMBANG TITI'], ['Total kegiatan', d.kegiatan.length], ['Anggota aktif', d.anggota], ['Total kehadiran', d.peserta], [], ['Tanggal', 'Nama kegiatan', 'Jenis', 'Lokasi', 'Penanggung jawab', 'Peserta', 'Dokumentasi']].concat(d.kegiatan.map(function (k) { return [k.tanggal, k.nama, k.jenis, k.lokasi, k.pj, +k.peserta || 0, k.dok]; }))), 'Laporan-Senkom-' + d.tahun + '.xlsx');
+      }
+    });
+  },
+  setelah: function (el) { lbThumb = muatThumb(el, $$('[data-th]', el).map(function (x) { return x.getAttribute('data-th'); })); }
+};
 
 /* ---------- editor ---------- */
 function opsi(daftar, pilih) { return daftar.map(function (o) { var x = Array.isArray(o) ? o : [o, o]; return '<option value="' + h(x[0]) + '"' + (String(x[0]) === String(pilih) ? ' selected' : '') + '>' + h(x[1]) + '</option>'; }).join(''); }

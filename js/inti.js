@@ -281,12 +281,26 @@ function formGanti(el, lanjut) {
 }
 
 /* ---------- masuk ---------- */
+var tundaPasang = null;
+window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); tundaPasang = e; });
+function jalanMandiri() { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
+function siapPasang() {
+  var b = $('#pasangHP'); if (!b) return;
+  b.onclick = function () {
+    if (tundaPasang) { tundaPasang.prompt(); tundaPasang.userChoice.then(function () { tundaPasang = null; }); return; }
+    var c = $('.cara', b.parentNode), ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+    c.innerHTML = ios ? '<b>iPhone (Safari):</b> ketuk tombol <b>Bagikan</b> → <b>Tambahkan ke Layar Utama</b> → <b>Tambah</b>.' : '<b>Android (Chrome):</b> ketuk menu <b>⋮</b> di kanan atas → <b>Instal aplikasi</b> atau <b>Tambahkan ke layar utama</b>.<br><b>iPhone:</b> buka lewat Safari → <b>Bagikan</b> → <b>Tambahkan ke Layar Utama</b>.';
+    c.hidden = false;
+  };
+}
 function halamanMasuk(isi) { $('#app').innerHTML = '<div class="masuk">' + isi + '</div>'; }
 function tampilMasuk(pesan) {
   halamanMasuk('<form class="card" novalidate><img src="./logo.png" alt="Lambang"><div class="tengah"><h1>Masuk</h1><p class="muted">SENKOM REG. TUMBANG TITI<br>Portal Internal Senkom Mitra Polri</p></div>' +
     '<label class="f">Username<input class="in" name="username" autocomplete="username" autocapitalize="none" required></label>' +
     '<label class="f">Kata sandi<span class="sandi"><input class="in" name="sandi" type="password" autocomplete="current-password" required><button type="button" class="ikon" aria-label="Tampilkan kata sandi">' + ik('eye') + '</button></span></label>' +
-    '<label class="row"><input type="checkbox" name="ingat"> Tetap masuk di perangkat ini</label><div class="galat" role="alert"></div><button class="btn utama" type="submit">Masuk</button><p class="muted small tengah">Khusus personel berwenang. Aktivitas masuk dicatat.</p></form>');
+    '<label class="row"><input type="checkbox" name="ingat"> Tetap masuk di perangkat ini</label><div class="galat" role="alert"></div><button class="btn utama" type="submit">Masuk</button><p class="muted small tengah">Khusus personel berwenang. Aktivitas masuk dicatat.</p></form>' +
+    (jalanMandiri() ? '' : '<div class="pasang card"><b>Pasang aplikasi di HP</b><p class="muted small">Buka lebih cepat dari layar utama, tanpa Play Store.</p><button type="button" class="btn" id="pasangHP">' + ik('down') + ' Pasang aplikasi ke HP</button><div class="cara small muted" hidden></div></div>'));
+  siapPasang();
   var f = $('form'); if (pesan) $('.galat', f).textContent = pesan;
   $('.sandi button', f).onclick = function () { var i = f.sandi; i.type = i.type === 'password' ? 'text' : 'password'; };
   if (!CFG.GAS_URL || /GANTI/.test(CFG.GAS_URL)) $('.galat', f).textContent = 'Konfigurasi belum lengkap: isi URL /exec di js/config.js.';

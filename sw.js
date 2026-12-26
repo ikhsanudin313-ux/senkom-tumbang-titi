@@ -1,6 +1,6 @@
 /* Naikkan VERSI setiap kali frontend diubah. Permintaan ke Apps Script tidak pernah di-cache. */
-var VERSI = 'senkom-1.2.0';
-var ASET = ['./', './index.html', './css/app.css?v=1.2.0', './js/config.js', './js/inti.js?v=1.2.0', './js/halaman.js?v=1.2.0', './js/bulanan.js?v=1.2.0', './manifest.json', './logo.png', './icon-192.png', './icon-512.png'];
+var VERSI = 'senkom-1.3.0';
+var ASET = ['./', './index.html', './css/app.css?v=1.3.0', './js/config.js', './js/inti.js?v=1.3.0', './js/halaman.js?v=1.3.0', './js/bulanan.js?v=1.3.0', './manifest.json', './logo.png', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(VERSI).then(function (c) { return c.addAll(ASET); }).then(function () { return self.skipWaiting(); })); });
 self.addEventListener('activate', function (e) { e.waitUntil(caches.keys().then(function (k) { return Promise.all(k.filter(function (x) { return x !== VERSI; }).map(function (x) { return caches.delete(x); })); }).then(function () { return self.clients.claim(); })); });
 self.addEventListener('fetch', function (e) {

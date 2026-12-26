@@ -30,7 +30,11 @@ Buka `https://USERNAME.github.io/NAMA-REPO/`, masuk sebagai `ketua`, ganti kata 
 ### Laporan Bulanan (slide materi bulanan)
 Menu **Laporan Bulanan** → pilih bulan. Slide terisi otomatis dari Kegiatan dan Dokumentasi bulan itu. Ketuk **Ubah isi** untuk instruksi, laporan kejadian, butir regu, dan penutup; pilih status **Final** agar terlihat oleh anggota. **Cetak / PDF** → *Simpan sebagai PDF* (matikan header/footer). Logo Senkom Mitra Polri ada di `logo.png` (dipakai slide, menu, halaman masuk); ikon HP dari `icon-192.png` dan `icon-512.png`.
 
+### Laporan Tahunan
+Menu **Laporan Tahunan** menyusun slide otomatis dari Januari sampai Desember (sampul, ringkasan, tiap kegiatan dengan foto, penutup). **Cetak / PDF** menyiapkan foto HD dulu; untuk setahun penuh butuh beberapa saat. **Ekspor Excel** tetap tersedia.
+
 ## D. Pasang di HP
+Halaman masuk punya tombol **Pasang aplikasi ke HP**.
 Android (Chrome): menu ⋮ → Instal aplikasi. iPhone (Safari): Bagikan → Tambahkan ke Layar Utama.
 
 ## Perawatan
