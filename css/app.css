@@ -156,6 +156,7 @@ img.penuh{max-width:100%;max-height:75vh;margin:auto;display:block}
 .slide::after{content:"";position:absolute;right:0;bottom:0;width:36%;height:3.4%;z-index:2;background:linear-gradient(90deg,transparent 0 22%,var(--gold) 22% 52%,var(--navy) 52%)}
 .slide .logo{position:absolute;top:4%;right:3.5%;z-index:2;display:flex;align-items:center;gap:.7em;font-size:1.5cqw;font-weight:800;line-height:1.1;color:var(--navy);text-align:right}
 .slide .logo img{height:4em;width:auto}
+.slide .logo .lt{height:4em;width:auto;aspect-ratio:2.2;fill:var(--navy);font-family:inherit;font-weight:800;overflow:visible}
 .slide .k{position:absolute;inset:0;z-index:1;padding:9% 7% 8% 7%;font-size:2.15cqw;line-height:1.38;display:flex;flex-direction:column;min-height:0}
 .slide h1{font-size:3.6em;font-weight:900;letter-spacing:.02em;color:var(--navy);line-height:1}
 .slide h2{font-size:1.75em;font-weight:800;color:var(--navy);line-height:1.15;margin-bottom:.3em}
@@ -206,3 +207,39 @@ img.penuh{max-width:100%;max-height:75vh;margin:auto;display:block}
 .b12 i{display:block;width:100%;background:var(--navy);min-height:1px}
 .b12 em{font-style:normal;font-weight:600;font-size:.9em;color:#555;position:absolute}
 .b12 s{text-decoration:none;display:block;margin-bottom:.2em}
+
+/* ---- Komunikasi ---- */
+.dot{width:9px;height:9px;border-radius:50%;background:#e53935;display:inline-block;margin-left:auto;flex:none}
+.kom{max-width:760px;margin:0 auto}
+.kom-cari input{width:100%;margin-bottom:10px}
+.kom-list{display:grid;gap:6px}
+.kom-item{display:flex;align-items:center;gap:12px;padding:10px 12px;background:var(--card,#fff);border:1px solid var(--line,#e3e6ec);border-radius:12px;text-decoration:none;color:inherit}
+.kom-item>div{flex:1;min-width:0;display:grid}
+.kom-item>div span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kom-item.baru b{color:var(--p)}
+.kom-item.baru .small:not(.muted){font-weight:700}
+.utas{display:flex;flex-direction:column;height:calc(100vh - 150px);height:calc(100dvh - 150px);min-height:320px}
+.kom-kepala{display:flex;align-items:center;gap:10px;padding-bottom:8px}
+.kom-kepala .btn.kecil{padding:6px 10px}
+.kom-pesan{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:8px 2px;overscroll-behavior:contain}
+.gel{max-width:82%;padding:8px 12px;border-radius:14px;line-height:1.35;word-break:break-word;display:flex;flex-direction:column;gap:2px}
+.gel em{font-style:normal;font-size:.75em;font-weight:700;color:var(--p)}
+.gel small{font-size:.68em;opacity:.7;display:flex;gap:6px;align-items:center;align-self:flex-end}
+.gel.saya{align-self:flex-end;background:var(--p);color:#fff;border-bottom-right-radius:4px}
+.gel.lain{align-self:flex-start;background:#eef1f6;color:#1a2233;border-bottom-left-radius:4px}
+.kom-x{background:none;border:0;color:inherit;opacity:.7;padding:0;cursor:pointer;display:inline-grid}
+.kom-x svg{width:13px;height:13px}
+.kom-suara{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.2);border:0;color:inherit;padding:6px 10px;border-radius:10px;font:inherit;cursor:pointer}
+.gel.lain .kom-suara{background:#dde3ee}
+.kom-suara svg{width:18px;height:18px}
+.gel audio{max-width:220px;height:36px}
+.kom-rek{border:1px solid var(--line,#e3e6ec);border-radius:12px;padding:10px;margin-bottom:8px}
+.kom-tulis{display:flex;gap:8px;align-items:flex-end;padding-top:8px}
+.kom-tulis textarea{flex:1;resize:none;max-height:110px;padding:10px 12px;border-radius:14px}
+.btn.ikon{padding:10px;display:grid;place-items:center;min-width:42px}
+.btn.ikon svg{width:20px;height:20px}
+.logo-kartu{display:flex;gap:14px;align-items:center;margin-bottom:12px}
+.logo-kartu img{height:72px;width:auto}
+.logo-kartu p{margin:4px 0 8px}
+@media print{.dot{display:none}}
+.slide.butir h2,.slide.butir .tg,.slide.ins h2,.slide.kjd h2{padding-right:27%}

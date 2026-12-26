@@ -16,6 +16,7 @@ var LS = simpanan('localStorage'), SS = simpanan('sessionStorage');
 var IKON = {
   home: 'M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10', shield: 'M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z', users: 'M16 20v-2a4 4 0 00-4-4H7a4 4 0 00-4 4v2M9.500 10a3.500 3.500 0 100-7 3.500 3.500 0 000 7M21 20v-2a4 4 0 00-3-3.900M16 3.200a3.500 3.500 0 010 6.600',
   cal: 'M4 5h16v16H4zM4 10h16M8 3v4M16 3v4', img: 'M4 4h16v16H4zM4 17l5-5 4 4 3-3 4 4M15.500 9a1 1 0 100-2 1 1 0 000 2', mega: 'M4 10v4h3l10 5V5L7 10zM8 14l1 6h3M20 9v6', mic: 'M12 3a3 3 0 00-3 3v5a3 3 0 006 0V6a3 3 0 00-3-3M5 11a7 7 0 0014 0M12 18v3',
+  chat: 'M4 5h16v11H9l-5 4V5z', back: 'M15 5l-7 7 7 7', play: 'M8 5l11 7-11 7z', kirim: 'M4 12l16-8-6 16-3-7-7-1z',
   chart: 'M4 20V4M4 20h16M8 17v-6M12 17V7M16 17v-4', key: 'M8 19a4 4 0 100-8 4 4 0 000 8M11 12l9-9M16 7l3 3M14 9l2 2', out: 'M10 4H4v16h6M15 8l4 4-4 4M19 12H9', bell: 'M6 16V10a6 6 0 0112 0v6l2 2H4zM10 21h4',
   plus: 'M12 5v14M5 12h14', edit: 'M4 20h4L20 8l-4-4L4 16zM14 6l4 4', off: 'M12 21a9 9 0 100-18 9 9 0 000 18M5.600 5.600l12.800 12.800', on: 'M5 12l5 5 9-10', down: 'M12 4v11M7 11l5 5 5-5M5 20h14', trash: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13', search: 'M11 18a7 7 0 100-14 7 7 0 000 14M21 21l-5-5', more: 'M5 12h.01M12 12h.01M19 12h.01', x: 'M6 6l12 12M18 6L6 18', eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 100-6 3 3 0 000 6', stop: 'M7 7h10v10H7z', up: 'M12 16V5M7 9l5-5 5 5M5 20h14', file: 'M6 3h8l4 4v14H6zM14 3v4h4'
 };
@@ -27,8 +28,22 @@ function galatUmum(e) { if (e && e.code !== 'AUTH') toast((e && e.message) || 'T
 var Muat = { n: 0, mulai: function () { if (!this.n++) $('#bar').className = 'on'; }, selesai: function () { if (--this.n <= 0) { this.n = 0; $('#bar').className = ''; } } };
 
 /* ---------- API ---------- */
+var LOGO = {
+  bawaan: './logo.png',
+  baca: function () { try { return JSON.parse(localStorage.getItem('senkom_logo') || 'null'); } catch (e) { return null; } },
+  src: function () { var l = this.baca(); return l && l.url ? l.url : this.bawaan; },
+  pasang: function () { var s = this.src(); $$('img[data-logo]').forEach(function (i) { if (i.getAttribute('src') !== s) i.src = s; }); },
+  muat: function () {
+    var l = this.baca();
+    return API.panggil('app.logo', { v: l ? l.v : '' }, { diam: true }).then(function (r) {
+      if (r.sama) return;
+      try { if (!r.v) localStorage.removeItem('senkom_logo'); else localStorage.setItem('senkom_logo', JSON.stringify({ v: r.v, url: 'data:' + r.mime + ';base64,' + r.b64 })); } catch (e) { }
+      LOGO.pasang();
+    }).catch(function () { });
+  }
+};
 var BACA = {};
-'batch auth.boot dash.data pengurus.list anggota.list kegiatan.list kegiatan.detail info.list suara.list laporan.data lapbul.data akun.list berkas.ambil berkas.thumbs'.split(' ').forEach(function (a) { BACA[a] = 1; });
+'batch auth.boot dash.data pengurus.list anggota.list kegiatan.list kegiatan.detail info.list suara.list laporan.data lapbul.data akun.list app.logo chat.ringkas chat.list berkas.ambil berkas.thumbs'.split(' ').forEach(function (a) { BACA[a] = 1; });
 function Galat(code, message) { var e = new Error(message || 'Terjadi kesalahan.'); e.code = code || 'SERVER'; return e; }
 var API = {
   token: '',
@@ -194,7 +209,7 @@ function kirimForm(form, fn) {
 
 /* ---------- router ---------- */
 var HAL = {};
-var MENU = [['dashboard', 'Dashboard', 'home'], ['pengurus', 'Kepengurusan', 'shield'], ['anggota', 'Anggota', 'users'], ['kegiatan', 'Kegiatan', 'cal'], ['dokumentasi', 'Dokumentasi', 'img'], ['informasi', 'Informasi', 'mega'], ['suara', 'Pesan Suara', 'mic'], ['laporan', 'Laporan Tahunan', 'chart'], ['bulanan', 'Laporan Bulanan', 'file'], ['akun', 'Manajemen Akun', 'key']];
+var MENU = [['dashboard', 'Dashboard', 'home'], ['pengurus', 'Kepengurusan', 'shield'], ['anggota', 'Anggota', 'users'], ['kegiatan', 'Kegiatan', 'cal'], ['dokumentasi', 'Dokumentasi', 'img'], ['informasi', 'Informasi', 'mega'], ['komunikasi', 'Komunikasi', 'chat'], ['suara', 'Pesan Suara', 'mic'], ['laporan', 'Laporan Tahunan', 'chart'], ['bulanan', 'Laporan Bulanan', 'file'], ['akun', 'Manajemen Akun', 'key']];
 function menuSaya() { return MENU.filter(function (m) { return m[0] !== 'akun' || Sesi.ketua(); }); }
 var Router = {
   nama: '', q: {}, seq: 0, dipakai: {}, ingat: {},
@@ -241,7 +256,7 @@ document.addEventListener('input', function (e) { var f = e.target.closest && e.
 function tautMenu(m) { return '<a href="#/' + m[0] + '" data-menu="' + m[0] + '">' + ik(m[2]) + '<span>' + m[1] + '</span></a>'; }
 function gambarKerangka() {
   var me = Sesi.me;
-  $('#app').innerHTML = '<aside class="side"><div class="brand"><img src="./logo.png" alt=""><div><b>SENKOM REG.</b><b>TUMBANG TITI</b></div></div><nav aria-label="Menu utama">' + menuSaya().map(tautMenu).join('') + '</nav><button class="keluar" data-keluar>' + ik('out') + 'Keluar</button></aside>' +
+  $('#app').innerHTML = '<aside class="side"><div class="brand"><img data-logo src="' + LOGO.src() + '" alt=""><div><b>SENKOM REG.</b><b>TUMBANG TITI</b></div></div><nav aria-label="Menu utama">' + menuSaya().map(tautMenu).join('') + '</nav><button class="keluar" data-keluar>' + ik('out') + 'Keluar</button></aside>' +
     '<div class="main"><header class="top"><h2 id="judul"></h2>' +
     '<form class="cari" id="cari" role="search">' + ik('search') + '<input name="q" placeholder="Cari anggota…" aria-label="Cari anggota"></form>' +
     '<a class="ikon" href="#/suara" aria-label="Pesan suara belum didengar">' + ik('bell') + '<span class="badge" id="lonceng" hidden></span></a>' +
@@ -295,7 +310,7 @@ function siapPasang() {
 }
 function halamanMasuk(isi) { $('#app').innerHTML = '<div class="masuk">' + isi + '</div>'; }
 function tampilMasuk(pesan) {
-  halamanMasuk('<form class="card" novalidate><img src="./logo.png" alt="Lambang"><div class="tengah"><h1>Masuk</h1><p class="muted">SENKOM REG. TUMBANG TITI<br>Portal Internal Senkom Mitra Polri</p></div>' +
+  halamanMasuk('<form class="card" novalidate><img data-logo src="' + LOGO.src() + '" alt="Lambang"><div class="tengah"><h1>Masuk</h1><p class="muted">SENKOM REG. TUMBANG TITI<br>Portal Internal Senkom Mitra Polri</p></div>' +
     '<label class="f">Username<input class="in" name="username" autocomplete="username" autocapitalize="none" required></label>' +
     '<label class="f">Kata sandi<span class="sandi"><input class="in" name="sandi" type="password" autocomplete="current-password" required><button type="button" class="ikon" aria-label="Tampilkan kata sandi">' + ik('eye') + '</button></span></label>' +
     '<label class="row"><input type="checkbox" name="ingat"> Tetap masuk di perangkat ini</label><div class="galat" role="alert"></div><button class="btn utama" type="submit">Masuk</button><p class="muted small tengah">Khusus personel berwenang. Aktivitas masuk dicatat.</p></form>' +
@@ -326,6 +341,7 @@ function tampilGanti() {
   formGanti($('.masuk'), function () { Sesi.muatBoot().then(mulaiAplikasi, galatUmum); });
 }
 function mulaiAplikasi() {
+  LOGO.muat();
   $('#app').innerHTML = '';
   Router.tampilkan();
   if (Sesi.me.wajibGanti) return;
@@ -358,6 +374,7 @@ window.addEventListener('DOMContentLoaded', function () {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(function () { });
   if (CFG.GAS_URL && !/GANTI/.test(CFG.GAS_URL)) fetch(CFG.GAS_URL + '?w=1', { mode: 'no-cors' }).catch(function () { });
   setInterval(cekPesan, 60000);
+  LOGO.muat();
   var token = LS.get('token') || SS.get('token'), boot = null;
   try { boot = JSON.parse(LS.get('boot') || SS.get('boot') || 'null'); } catch (e) { }
   if (!token) return tampilMasuk();

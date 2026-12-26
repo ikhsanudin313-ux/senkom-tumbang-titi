@@ -33,7 +33,7 @@ function susunLaporan(d) {
 
 /* ---------- slide ---------- */
 function slide(kelas, isi) {
-  return '<section class="slide ' + kelas + '"><div class="logo"><img src="./logo.png" alt=""><span>SENKOM<br>MITRA POLRI</span></div><div class="k">' + isi + '</div></section>';
+  return '<section class="slide ' + kelas + '"><div class="logo"><img data-logo src="' + LOGO.src() + '" alt=""><svg class="lt" viewBox="0 0 220 100" aria-label="SENKOM MITRA POLRI TUMBANG TITI"><text x="0" y="40" font-size="46" textLength="220" lengthAdjust="spacingAndGlyphs">SENKOM</text><text x="0" y="68" font-size="27" textLength="220" lengthAdjust="spacingAndGlyphs">MITRA POLRI</text><text x="0" y="94" font-size="19" textLength="220" lengthAdjust="spacing">TUMBANG TITI</text></svg></div><div class="k">' + isi + '</div></section>';
 }
 function hex(n) { return '<span class="hex">MATERI<b>' + n + '</b></span>'; }
 function paragraf(t) { return baris(t).map(function (x) { return '<p>' + h(x) + '</p>'; }).join(''); }
@@ -60,14 +60,14 @@ function bangunSlide(d) {
   if (lines.length) bagian.push([L.bagian[0], 'ins']);
   if (b2.length || kj) bagian.push([L.bagian[1], 'peng']);
   if (b3.length) bagian.push([L.bagian[2], 'regu']);
-  s.push(slide('sampul', '<img class="lg" src="./logo.png" alt=""><h1>' + h(L.judul) + '</h1><h2>' + h(L.subjudul) + '</h2><div class="gar"></div><p class="wil">' + h(L.wilayah) + '</p><p class="bln">' + h(bulanPanjang(d.bulan)) + '</p>'));
+  s.push(slide('sampul', '<img class="lg" data-logo src="' + LOGO.src() + '" alt=""><h1>' + h(L.judul) + '</h1><h2>' + h(L.subjudul) + '</h2><div class="gar"></div><p class="wil">' + h(L.wilayah) + '</p><p class="bln">' + h(bulanPanjang(d.bulan)) + '</p>'));
   bagian.forEach(function (b) {
     if (b[1] === 'ins') {
       for (var i = 0; i < lines.length; i += 7) s.push(slide('ins', '<h2>' + h(b[0]) + '</h2><ul>' + lines.slice(i, i + 7).map(function (x) { return '<li>' + h(x.replace(/^[-•*]\s*/, '')) + '</li>'; }).join('') + '</ul>'));
     } else if (b[1] === 'peng') { b2.forEach(function (x) { s.push(slideButir(x, d)); }); if (kj) s.push(kj); }
     else b3.forEach(function (x) { s.push(slideButir(x, d)); });
   });
-  s.push(slide('penutup', '<img class="lg" src="./logo.png" alt="">' + (tutup[0] ? '<p class="nm">' + h(tutup[0]) + '</p>' : '') + (tutup[1] ? '<h2>' + h(tutup[1]) + '</h2>' : '') + tutup.slice(2).map(function (x) { return '<p class="ar" dir="auto">' + h(x) + '</p>'; }).join('')));
+  s.push(slide('penutup', '<img class="lg" data-logo src="' + LOGO.src() + '" alt="">' + (tutup[0] ? '<p class="nm">' + h(tutup[0]) + '</p>' : '') + (tutup[1] ? '<h2>' + h(tutup[1]) + '</h2>' : '') + tutup.slice(2).map(function (x) { return '<p class="ar" dir="auto">' + h(x) + '</p>'; }).join('')));
   return s;
 }
 
@@ -117,11 +117,11 @@ function bangunTahun(d, foto) {
   var keg = d.kegiatan.slice().sort(function (a, b) { return String(a.tanggal) < String(b.tanggal) ? -1 : 1; }), s = [], per = BLN3.map(function () { return 0; });
   keg.forEach(function (k) { per[+String(k.tanggal).slice(5, 7) - 1]++; });
   var mx = Math.max.apply(null, per.concat([1])), tutup = baris('Pengurus Senkom Mitra Polri Reg. Tumbang Titi\nTerima Kasih\nالحمد لله جزاكم الله خيرا\nوالسلام عليكم ورحمة الله وبركاته');
-  s.push(slide('sampul', '<img class="lg" src="./logo.png" alt=""><h1>LAPORAN TAHUNAN</h1><h2>SENKOM MITRA POLRI</h2><div class="gar"></div><p class="wil">REG. TUMBANG TITI</p><p class="bln">Tahun ' + h(d.tahun) + '</p>'));
+  s.push(slide('sampul', '<img class="lg" data-logo src="' + LOGO.src() + '" alt=""><h1>LAPORAN TAHUNAN</h1><h2>SENKOM MITRA POLRI</h2><div class="gar"></div><p class="wil">REG. TUMBANG TITI</p><p class="bln">Tahun ' + h(d.tahun) + '</p>'));
   s.push(slide('rks', '<h2>RINGKASAN KEGIATAN ' + h(d.tahun) + '</h2><div class="rg"><div><b>' + keg.length + '</b><span>Total kegiatan</span></div><div><b>' + d.anggota + '</b><span>Anggota aktif</span></div><div><b>' + d.peserta + '</b><span>Total kehadiran</span></div><div><b>' + d.dokumentasi + '</b><span>Berkas dokumentasi</span></div></div>' +
     '<div class="b12">' + per.map(function (n, i) { return '<div><s>' + (n || '') + '</s><i style="height:' + Math.round(n / mx * 70) + '%"></i><span>' + BLN3[i] + '</span></div>'; }).join('') + '</div>'));
   keg.forEach(function (k) { s.push(slideButir(butirDariKegiatan(k), { foto: foto })); });
-  s.push(slide('penutup', '<img class="lg" src="./logo.png" alt="">' + '<p class="nm">' + h(tutup[0]) + '</p><h2>' + h(tutup[1]) + '</h2>' + tutup.slice(2).map(function (x) { return '<p class="ar" dir="auto">' + h(x) + '</p>'; }).join('')));
+  s.push(slide('penutup', '<img class="lg" data-logo src="' + LOGO.src() + '" alt="">' + '<p class="nm">' + h(tutup[0]) + '</p><h2>' + h(tutup[1]) + '</h2>' + tutup.slice(2).map(function (x) { return '<p class="ar" dir="auto">' + h(x) + '</p>'; }).join('')));
   return s;
 }
 HAL.laporan = {

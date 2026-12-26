@@ -33,6 +33,12 @@ Menu **Laporan Bulanan** → pilih bulan. Slide terisi otomatis dari Kegiatan da
 ### Laporan Tahunan
 Menu **Laporan Tahunan** menyusun slide otomatis dari Januari sampai Desember (sampul, ringkasan, tiap kegiatan dengan foto, penutup). **Cetak / PDF** menyiapkan foto HD dulu; untuk setahun penuh butuh beberapa saat. **Ekspor Excel** tetap tersedia.
 
+### Komunikasi (chat dan suara)
+Menu **Komunikasi**: **Grup Senkom Tumbang Titi** untuk semua anggota, atau pilih satu orang untuk percakapan pribadi (hanya dibaca dua orang itu). Ketik pesan lalu kirim, atau ikon mikrofon untuk pesan suara (maks. 2 menit). Pesan baru diperiksa tiap ±6 detik (bukan real-time penuh); titik merah di menu = ada pesan belum dibaca. Pesan lebih dari 180 hari dapat dibersihkan dengan fungsi `bersihkanChatLama`.
+
+### Ganti logo (khusus Ketua)
+Menu **Manajemen Akun** → kartu **Logo aplikasi** → **Ganti logo** (PNG transparan paling baik). Logo baru tampil di menu, halaman masuk, dan semua laporan. **Kembalikan bawaan** menghapusnya. Ikon di layar HP tetap dari `icon-192.png` dan `icon-512.png`; ganti kedua berkas itu bila ingin ikon HP ikut berubah.
+
 ## D. Pasang di HP
 Halaman masuk punya tombol **Pasang aplikasi ke HP**.
 Android (Chrome): menu ⋮ → Instal aplikasi. iPhone (Safari): Bagikan → Tambahkan ke Layar Utama.
@@ -49,8 +55,8 @@ Mengubah kode backend: **Deploy → Kelola deployment → pensil → Versi baru*
 Mengubah frontend: naikkan `VERSI` di `sw.js` dan `?v=` di `index.html` + `sw.js`, lalu push.
 Jangan membagikan spreadsheet database dan jangan menambah editor proyek Apps Script sembarangan.
 
-## Memperbarui dari versi 1.0.0
-1. Apps Script: ganti isi `Konfigurasi.gs`, `Api.gs`, `Berkas.gs`; tambah berkas baru `Bulanan.gs`.
-2. Jalankan `setupAppEnvironment` sekali lagi (aman diulang; hanya membuat tab `Laporan_Bulanan`).
+## Memperbarui dari versi 1.0–1.3
+1. Apps Script: ganti isi `Konfigurasi.gs`, `Db.gs`, `Api.gs`, `Modul.gs`, `Berkas.gs`, `Setup.gs`; tambah berkas baru `Bulanan.gs` (bila belum ada) dan `Komunikasi.gs`.
+2. Jalankan `setupAppEnvironment` sekali lagi (aman diulang; hanya membuat tab baru `Laporan_Bulanan` dan `Pesan_Chat`).
 3. **Deploy → Kelola deployment → pensil → Versi baru**.
 4. Frontend: ganti isi folder dengan zip baru (simpan `js/config.js` Anda), lalu `git add .`, `git commit`, `git push`.

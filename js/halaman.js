@@ -1,6 +1,6 @@
 /* Halaman-halaman aplikasi. Setiap halaman: muat(q) → data yang dibutuhkan, gambar(el, data, q). */
 'use strict';
-var SATUAN = ['Regu 01 - Tumbang Titi', 'Regu 02 - Nanga Tayap', 'Regu 03 - Marau', 'Regu 04 - Air Upas'];
+var SATUAN = ['Tumbang Titi', 'Pemahan', 'Marau', 'Nanga Tayap', 'Air Upas', 'Manis Mata', 'Jelai Hulu', 'Sandai'];
 var WARNA = ['#1e3a5f', '#ffc641', '#455f87', '#adc8f5', '#795900', '#74777f'];
 function tagStatus(s) { return '<span class="tag ' + (s === 'Aktif' ? 'ok' : s === 'Menunggu' ? 'warn' : 'off') + '">' + h(s) + '</span>'; }
 function kosong(t) { return '<div class="kosong">' + h(t) + '</div>'; }
@@ -166,7 +166,7 @@ HAL.pengurus = {
 
 /* ================= ANGGOTA ================= */
 function formAnggota(data) {
-  formSimpan(data ? 'Ubah anggota' : 'Tambah anggota', [['nama', 'Nama lengkap', 'text', 0, 1], ['nrp_nik', 'NRP / NIK', 'text', 0, 1], ['satuan', 'Satuan / Regu', 'text', SATUAN, 1], ['no_hp', 'No. HP', 'tel'], ['email', 'Email', 'email'], ['alamat', 'Alamat', 'textarea'], ['tgl_gabung', 'Tanggal bergabung', 'date'], ['status', 'Status', 'select', ['Aktif', 'Menunggu', 'Nonaktif']]], data || { tgl_gabung: hariIni() }, 'anggota.simpan', true);
+  formSimpan(data ? 'Ubah anggota' : 'Tambah anggota', [['nama', 'Nama lengkap', 'text', 0, 1], ['nrp_nik', 'No. KTA / NIK', 'text', 0, 1], ['satuan', 'Kecamatan', 'text', SATUAN, 1], ['no_hp', 'No. HP', 'tel'], ['email', 'Email', 'email'], ['alamat', 'Alamat', 'textarea'], ['tgl_gabung', 'Tanggal bergabung', 'date'], ['status', 'Status', 'select', ['Aktif', 'Menunggu', 'Nonaktif']]], data || { tgl_gabung: hariIni() }, 'anggota.simpan', true);
 }
 function uraiCsv(t) {
   var pisah = (t.split('\n')[0].match(/;/g) || []).length > (t.split('\n')[0].match(/,/g) || []).length ? ';' : ',', baris = [], r = [], s = '', kutip = false;
@@ -182,9 +182,9 @@ function uraiCsv(t) {
   return baris.filter(function (x) { return x.join('').trim(); });
 }
 function imporAnggota() {
-  var el = lapis('Impor anggota', '<p class="muted">Pilih berkas CSV (dari Excel: Simpan sebagai → CSV) dengan kolom <b>nama</b> dan <b>nrp_nik</b>. Kolom lain: satuan, alamat, no_hp, email, tgl_gabung (tahun-bulan-hari), status.</p><button class="btn kecil" id="contoh">' + ik('down') + 'Unduh contoh CSV</button><label class="f">Berkas CSV<input class="in" type="file" id="csv" accept=".csv,text/csv"></label><label class="f">…atau tautan Google Spreadsheet lama (hanya dibaca)<input class="in" id="sumber" placeholder="https://docs.google.com/spreadsheets/d/…"></label><label class="row"><input type="checkbox" id="timpa"> Timpa data yang sudah ada</label><button class="btn" id="pindai">Pindai dulu (tanpa menyimpan)</button><div id="hasil"></div><div class="galat"></div><button class="btn utama" id="jalan" disabled>Jalankan impor</button>', true);
+  var el = lapis('Impor anggota', '<p class="muted">Pilih berkas CSV (dari Excel: Simpan sebagai → CSV) dengan kolom <b>nama</b> dan <b>no_kta_nik</b>. Kolom lain: kecamatan, alamat, no_hp, email, tgl_gabung (tahun-bulan-hari), status.</p><button class="btn kecil" id="contoh">' + ik('down') + 'Unduh contoh CSV</button><label class="f">Berkas CSV<input class="in" type="file" id="csv" accept=".csv,text/csv"></label><label class="f">…atau tautan Google Spreadsheet lama (hanya dibaca)<input class="in" id="sumber" placeholder="https://docs.google.com/spreadsheets/d/…"></label><label class="row"><input type="checkbox" id="timpa"> Timpa data yang sudah ada</label><button class="btn" id="pindai">Pindai dulu (tanpa menyimpan)</button><div id="hasil"></div><div class="galat"></div><button class="btn utama" id="jalan" disabled>Jalankan impor</button>', true);
   var siap = null;
-  $('#contoh', el).onclick = function () { unduh(new Blob(['\ufeffnama;nrp_nik;satuan;no_hp;tgl_gabung\nBudi Santoso;610001;Regu 01 - Tumbang Titi;081234567890;2026-01-15\n'], { type: 'text/csv' }), 'contoh-anggota.csv'); };
+  $('#contoh', el).onclick = function () { unduh(new Blob(['\ufeffnama;no_kta_nik;kecamatan;no_hp;tgl_gabung\nBudi Santoso;610001;Tumbang Titi;081234567890;2026-01-15\n'], { type: 'text/csv' }), 'contoh-anggota.csv'); };
   el.addEventListener('change', function () { siap = null; $('#jalan', el).disabled = true; $('#hasil', el).innerHTML = ''; });
   function kirim(uji, tombol) {
     var f = $('#csv', el).files[0], sumber = $('#sumber', el).value.trim(), teks = tombol.textContent;
@@ -212,8 +212,8 @@ HAL.anggota = {
     var satuan = SATUAN.concat(semua.map(function (x) { return x.satuan; })).filter(function (x, i, a) { return x && a.indexOf(x) === i; });
     el.innerHTML = '<div class="row between"><div class="row"><span class="tag">Total ' + semua.length + '</span><span class="tag warn">Menunggu ' + semua.filter(function (x) { return x.status === 'Menunggu'; }).length + '</span></div>' +
       (p ? '<div class="row"><button class="btn" data-a="impor">' + ik('up') + 'Impor</button><button class="btn emas" data-a="tambah">' + ik('plus') + 'Tambah Anggota</button></div>' : '') + '</div>' +
-      '<div class="row"><input class="in grow" id="fq" type="search" placeholder="' + (p ? 'Cari nama, NRP/NIK, satuan…' : 'Cari nama, satuan…') + '" value="' + h(f.q) + '" style="min-width:180px;width:auto" aria-label="Cari"><select class="in" id="fs" style="width:auto" aria-label="Satuan"><option value="">Semua satuan</option>' + satuan.map(function (s) { return '<option' + (s === f.s ? ' selected' : '') + '>' + h(s) + '</option>'; }).join('') + '</select></div>' +
-      '<div class="card" style="padding:0;overflow:hidden"><div class="tabel"><table class="kartu"><thead><tr><th>Nama</th>' + (p ? '<th>NRP / NIK</th>' : '') + '<th>Satuan / Regu</th>' + (p ? '<th>Bergabung</th>' : '') + '<th>Status</th>' + (p ? '<th>Aksi</th>' : '') + '</tr></thead><tbody></tbody></table></div><div class="row between" style="padding:10px 14px" id="hlm"></div></div>';
+      '<div class="row"><input class="in grow" id="fq" type="search" placeholder="' + (p ? 'Cari nama, No. KTA/NIK, kecamatan…' : 'Cari nama, kecamatan…') + '" value="' + h(f.q) + '" style="min-width:180px;width:auto" aria-label="Cari"><select class="in" id="fs" style="width:auto" aria-label="Kecamatan"><option value="">Semua kecamatan</option>' + satuan.map(function (s) { return '<option' + (s === f.s ? ' selected' : '') + '>' + h(s) + '</option>'; }).join('') + '</select></div>' +
+      '<div class="card" style="padding:0;overflow:hidden"><div class="tabel"><table class="kartu"><thead><tr><th>Nama</th>' + (p ? '<th>No. KTA / NIK</th>' : '') + '<th>Kecamatan</th>' + (p ? '<th>Bergabung</th>' : '') + '<th>Status</th>' + (p ? '<th>Aksi</th>' : '') + '</tr></thead><tbody></tbody></table></div><div class="row between" style="padding:10px 14px" id="hlm"></div></div>';
     function isi() {
       var k = f.q.toLowerCase(), r = semua.filter(function (x) { return (!f.s || x.satuan === f.s) && (!k || (x.nama + ' ' + (x.nrp_nik || '') + ' ' + x.satuan).toLowerCase().indexOf(k) > -1); });
       var n = Math.max(1, Math.ceil(r.length / 25)); f.hal = Math.min(f.hal, n - 1);
