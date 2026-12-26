@@ -28,7 +28,7 @@ var Muat = { n: 0, mulai: function () { if (!this.n++) $('#bar').className = 'on
 
 /* ---------- API ---------- */
 var BACA = {};
-'batch auth.boot dash.data pengurus.list anggota.list kegiatan.list kegiatan.detail info.list suara.list laporan.data akun.list berkas.ambil berkas.thumbs'.split(' ').forEach(function (a) { BACA[a] = 1; });
+'batch auth.boot dash.data pengurus.list anggota.list kegiatan.list kegiatan.detail info.list suara.list laporan.data lapbul.data akun.list berkas.ambil berkas.thumbs'.split(' ').forEach(function (a) { BACA[a] = 1; });
 function Galat(code, message) { var e = new Error(message || 'Terjadi kesalahan.'); e.code = code || 'SERVER'; return e; }
 var API = {
   token: '',
@@ -194,7 +194,7 @@ function kirimForm(form, fn) {
 
 /* ---------- router ---------- */
 var HAL = {};
-var MENU = [['dashboard', 'Dashboard', 'home'], ['pengurus', 'Kepengurusan', 'shield'], ['anggota', 'Anggota', 'users'], ['kegiatan', 'Kegiatan', 'cal'], ['dokumentasi', 'Dokumentasi', 'img'], ['informasi', 'Informasi', 'mega'], ['suara', 'Pesan Suara', 'mic'], ['laporan', 'Laporan Tahunan', 'chart'], ['akun', 'Manajemen Akun', 'key']];
+var MENU = [['dashboard', 'Dashboard', 'home'], ['pengurus', 'Kepengurusan', 'shield'], ['anggota', 'Anggota', 'users'], ['kegiatan', 'Kegiatan', 'cal'], ['dokumentasi', 'Dokumentasi', 'img'], ['informasi', 'Informasi', 'mega'], ['suara', 'Pesan Suara', 'mic'], ['laporan', 'Laporan Tahunan', 'chart'], ['bulanan', 'Laporan Bulanan', 'file'], ['akun', 'Manajemen Akun', 'key']];
 function menuSaya() { return MENU.filter(function (m) { return m[0] !== 'akun' || Sesi.ketua(); }); }
 var Router = {
   nama: '', q: {}, seq: 0, dipakai: {}, ingat: {},

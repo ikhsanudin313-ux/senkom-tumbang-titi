@@ -1,1 +1,2 @@
-window.APP_CONFIG = { GAS_URL: 'https://script.google.com/macros/s/AKfycbxf9bUw2tXYjn4EHeGYj3ftwuVAIQ-9NI16LqG_knXaHTISSROOvIMYGEUHCrliBhGHbQ/exec' };
+/* SATU-SATUNYA berkas yang perlu Anda ubah: tempel URL Web App Apps Script (berakhiran /exec). */
+window.APP_CONFIG = { GAS_URL: 'https://script.google.com/macros/s/GANTI_DENGAN_ID_DEPLOYMENT/exec' };

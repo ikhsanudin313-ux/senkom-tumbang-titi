@@ -262,11 +262,13 @@ var thumb = {};
 function muatThumb(el, ids) {
   var pasang = function () { $$('[data-th]', el).forEach(function (x) { var s = thumb[x.getAttribute('data-th')]; if (s) x.innerHTML = '<img alt="" src="data:image/jpeg;base64,' + s + '">'; }); };
   pasang();
-  var kurang = ids.filter(function (i) { return !thumb[i]; });
-  (function lanjut() {
-    if (!kurang.length || !el.isConnected) return;
-    API.panggil('berkas.thumbs', { ids: kurang.splice(0, 12) }, { diam: true }).then(function (r) { Object.keys(r).forEach(function (k) { thumb[k] = r[k]; }); pasang(); lanjut(); }).catch(function () { });
-  })();
+  var kurang = ids.filter(function (i, n) { return i && !thumb[i] && ids.indexOf(i) === n; });
+  return new Promise(function (selesai) {
+    (function lanjut() {
+      if (!kurang.length || !el.isConnected) return selesai();
+      API.panggil('berkas.thumbs', { ids: kurang.splice(0, 8) }, { diam: true }).then(function (r) { Object.keys(r).forEach(function (k) { thumb[k] = r[k]; }); pasang(); lanjut(); }).catch(function () { selesai(); });
+    })();
+  });
 }
 function unggahBerkas(kid, files, status) {
   var daftar = Array.prototype.slice.call(files), gagal = [], n = 0;
@@ -277,7 +279,7 @@ function unggahBerkas(kid, files, status) {
     return Promise.resolve().then(function () {
       if (!gambar && !/^(application\/pdf|video\/mp4)$/.test(f.type)) throw new Error('Jenis berkas tidak didukung (JPG, PNG, WEBP, PDF, MP4).');
       if (!gambar && f.size > 10485760) throw new Error('Ukuran maksimal 10 MB.');
-      return (gambar ? Promise.all([kecilkan(f, 1600, 0.82), kecilkan(f, 360, 0.7)]) : Promise.resolve([f]))
+      return (gambar ? Promise.all([kecilkan(f, 1600, 0.82), kecilkan(f, 640, 0.75)]) : Promise.resolve([f]))
         .then(function (b) { return Promise.all(b.map(keB64)); })
         .then(function (b) { return API.panggil('dok.unggah', { kegiatan_id: kid, nama: gambar ? f.name.replace(/\.\w+$/, '.jpg') : f.name, mime: gambar ? 'image/jpeg' : f.type, b64: b[0], thumb: b[1] || '' }); });
     }).catch(function (e) { gagal.push(f.name + ': ' + e.message); }).then(satu);

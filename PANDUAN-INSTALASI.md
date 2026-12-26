@@ -3,7 +3,7 @@
 ## A. Backend (Google Apps Script)
 1. Masuk dengan akun Google pemilik aplikasi, buka https://script.google.com → **Proyek baru**.
 2. ⚙ **Setelan proyek** → centang **Tampilkan file manifes "appsscript.json"**.
-3. Ganti isi `appsscript.json`. Ubah nama `Kode.gs` menjadi `Konfigurasi`, lalu buat `Db`, `Api`, `Modul`, `Berkas`, `Setup`. Tempel isi tiap berkas dan simpan.
+3. Ganti isi `appsscript.json`. Ubah nama `Kode.gs` menjadi `Konfigurasi`, lalu buat `Db`, `Api`, `Modul`, `Berkas`, `Bulanan`, `Setup`. Tempel isi tiap berkas dan simpan.
 4. Pilih fungsi `setupAppEnvironment` → **Jalankan** → izinkan akses.
 5. Di Log eksekusi, **catat kata sandi akun `ketua`** (hanya tampil sekali).
 6. **Deploy → Deployment baru → Aplikasi web**: Jalankan sebagai **Saya**, akses **Siapa saja**. Salin URL `/exec`.
@@ -27,6 +27,9 @@
 ## C. Masuk pertama
 Buka `https://USERNAME.github.io/NAMA-REPO/`, masuk sebagai `ketua`, ganti kata sandi, buat akun lain di **Manajemen Akun**, lalu isi kepengurusan dan anggota (bisa impor CSV).
 
+### Laporan Bulanan (slide materi bulanan)
+Menu **Laporan Bulanan** → pilih bulan. Slide terisi otomatis dari Kegiatan dan Dokumentasi bulan itu. Ketuk **Ubah isi** untuk instruksi, laporan kejadian, butir regu, dan penutup; pilih status **Final** agar terlihat oleh anggota. **Cetak / PDF** → *Simpan sebagai PDF* (matikan header/footer). Logo di slide memakai lambang bawaan; ganti `icon-192.png` untuk logo resmi.
+
 ## D. Pasang di HP
 Android (Chrome): menu ⋮ → Instal aplikasi. iPhone (Safari): Bagikan → Tambahkan ke Layar Utama.
 
@@ -41,3 +44,9 @@ Android (Chrome): menu ⋮ → Instal aplikasi. iPhone (Safari): Bagikan → Tam
 Mengubah kode backend: **Deploy → Kelola deployment → pensil → Versi baru**.
 Mengubah frontend: naikkan `VERSI` di `sw.js` dan `?v=` di `index.html` + `sw.js`, lalu push.
 Jangan membagikan spreadsheet database dan jangan menambah editor proyek Apps Script sembarangan.
+
+## Memperbarui dari versi 1.0.0
+1. Apps Script: ganti isi `Konfigurasi.gs`, `Api.gs`, `Berkas.gs`; tambah berkas baru `Bulanan.gs`.
+2. Jalankan `setupAppEnvironment` sekali lagi (aman diulang; hanya membuat tab `Laporan_Bulanan`).
+3. **Deploy → Kelola deployment → pensil → Versi baru**.
+4. Frontend: ganti isi folder dengan zip baru (simpan `js/config.js` Anda), lalu `git add .`, `git commit`, `git push`.
