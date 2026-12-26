@@ -241,7 +241,7 @@ document.addEventListener('input', function (e) { var f = e.target.closest && e.
 function tautMenu(m) { return '<a href="#/' + m[0] + '" data-menu="' + m[0] + '">' + ik(m[2]) + '<span>' + m[1] + '</span></a>'; }
 function gambarKerangka() {
   var me = Sesi.me;
-  $('#app').innerHTML = '<aside class="side"><div class="brand"><img src="./icon-192.png" alt=""><div><b>SENKOM REG.</b><b>TUMBANG TITI</b></div></div><nav aria-label="Menu utama">' + menuSaya().map(tautMenu).join('') + '</nav><button class="keluar" data-keluar>' + ik('out') + 'Keluar</button></aside>' +
+  $('#app').innerHTML = '<aside class="side"><div class="brand"><img src="./logo.png" alt=""><div><b>SENKOM REG.</b><b>TUMBANG TITI</b></div></div><nav aria-label="Menu utama">' + menuSaya().map(tautMenu).join('') + '</nav><button class="keluar" data-keluar>' + ik('out') + 'Keluar</button></aside>' +
     '<div class="main"><header class="top"><h2 id="judul"></h2>' +
     '<form class="cari" id="cari" role="search">' + ik('search') + '<input name="q" placeholder="Cari anggota…" aria-label="Cari anggota"></form>' +
     '<a class="ikon" href="#/suara" aria-label="Pesan suara belum didengar">' + ik('bell') + '<span class="badge" id="lonceng" hidden></span></a>' +
@@ -283,7 +283,7 @@ function formGanti(el, lanjut) {
 /* ---------- masuk ---------- */
 function halamanMasuk(isi) { $('#app').innerHTML = '<div class="masuk">' + isi + '</div>'; }
 function tampilMasuk(pesan) {
-  halamanMasuk('<form class="card" novalidate><img src="./icon-192.png" alt="Lambang"><div class="tengah"><h1>Masuk</h1><p class="muted">SENKOM REG. TUMBANG TITI<br>Portal Internal Senkom Mitra Polri</p></div>' +
+  halamanMasuk('<form class="card" novalidate><img src="./logo.png" alt="Lambang"><div class="tengah"><h1>Masuk</h1><p class="muted">SENKOM REG. TUMBANG TITI<br>Portal Internal Senkom Mitra Polri</p></div>' +
     '<label class="f">Username<input class="in" name="username" autocomplete="username" autocapitalize="none" required></label>' +
     '<label class="f">Kata sandi<span class="sandi"><input class="in" name="sandi" type="password" autocomplete="current-password" required><button type="button" class="ikon" aria-label="Tampilkan kata sandi">' + ik('eye') + '</button></span></label>' +
     '<label class="row"><input type="checkbox" name="ingat"> Tetap masuk di perangkat ini</label><div class="galat" role="alert"></div><button class="btn utama" type="submit">Masuk</button><p class="muted small tengah">Khusus personel berwenang. Aktivitas masuk dicatat.</p></form>');

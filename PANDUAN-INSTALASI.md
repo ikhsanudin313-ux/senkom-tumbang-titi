@@ -28,7 +28,7 @@
 Buka `https://USERNAME.github.io/NAMA-REPO/`, masuk sebagai `ketua`, ganti kata sandi, buat akun lain di **Manajemen Akun**, lalu isi kepengurusan dan anggota (bisa impor CSV).
 
 ### Laporan Bulanan (slide materi bulanan)
-Menu **Laporan Bulanan** → pilih bulan. Slide terisi otomatis dari Kegiatan dan Dokumentasi bulan itu. Ketuk **Ubah isi** untuk instruksi, laporan kejadian, butir regu, dan penutup; pilih status **Final** agar terlihat oleh anggota. **Cetak / PDF** → *Simpan sebagai PDF* (matikan header/footer). Logo di slide memakai lambang bawaan; ganti `icon-192.png` untuk logo resmi.
+Menu **Laporan Bulanan** → pilih bulan. Slide terisi otomatis dari Kegiatan dan Dokumentasi bulan itu. Ketuk **Ubah isi** untuk instruksi, laporan kejadian, butir regu, dan penutup; pilih status **Final** agar terlihat oleh anggota. **Cetak / PDF** → *Simpan sebagai PDF* (matikan header/footer). Logo Senkom Mitra Polri ada di `logo.png` (dipakai slide, menu, halaman masuk); ikon HP dari `icon-192.png` dan `icon-512.png`.
 
 ## D. Pasang di HP
 Android (Chrome): menu ⋮ → Instal aplikasi. iPhone (Safari): Bagikan → Tambahkan ke Layar Utama.

@@ -22,7 +22,7 @@ function butirDariKegiatan(k) {
 function laporanBawaan(d) {
   var bln = d.daftar.filter(function (k) { return String(k.tanggal).slice(0, 7) === d.bulan; });
   return {
-    judul: 'MATERI', subjudul: 'SENKOM MITRA POLRI', wilayah: 'REG. TUMBANG TITI',
+    judul: 'LAPORAN KEGIATAN', subjudul: 'SENKOM MITRA POLRI', wilayah: 'REG. TUMBANG TITI',
     bagian: ['Instruksi & Himbauan', 'Kegiatan Pengurus', 'Kegiatan Regu'], instruksi: '',
     item: bln.map(butirDariKegiatan), kejadian: {},
     penutup: 'Pengurus Senkom Mitra Polri Reg. Tumbang Titi\nTerima Kasih\nالحمد لله جزاكم الله خيرا\nوالسلام عليكم ورحمة الله وبركاته'
@@ -32,7 +32,7 @@ function susunLaporan(d) {
   var b = laporanBawaan(d), l = d.lap;
   if (!l) return b;
   return {
-    judul: l.judul || b.judul, subjudul: l.subjudul || b.subjudul, wilayah: l.wilayah || b.wilayah,
+    judul: (l.judul && l.judul !== 'MATERI') ? l.judul : b.judul, subjudul: l.subjudul || b.subjudul, wilayah: l.wilayah || b.wilayah,
     bagian: [0, 1, 2].map(function (i) { return (l.bagian || [])[i] || b.bagian[i]; }),
     instruksi: l.instruksi || '', item: l.item || [], kejadian: l.kejadian || {}, penutup: l.penutup != null ? l.penutup : b.penutup
   };
@@ -40,7 +40,7 @@ function susunLaporan(d) {
 
 /* ---------- slide ---------- */
 function slide(kelas, isi) {
-  return '<section class="slide ' + kelas + '"><div class="logo"><img src="./icon-192.png" alt=""><span>SENKOM<br>MITRA POLRI</span></div><div class="k">' + isi + '</div></section>';
+  return '<section class="slide ' + kelas + '"><div class="logo"><img src="./logo.png" alt=""><span>SENKOM<br>MITRA POLRI</span></div><div class="k">' + isi + '</div></section>';
 }
 function hex(n) { return '<span class="hex">MATERI<b>' + n + '</b></span>'; }
 function paragraf(t) { return baris(t).map(function (x) { return '<p>' + h(x) + '</p>'; }).join(''); }
@@ -60,24 +60,21 @@ function slideButir(x, d) {
     (ids.length ? '<div class="fotos n' + ids.length + '">' + ids.map(function (i) { return '<div class="ph" data-th="' + h(i) + '"></div>'; }).join('') + '</div>' : ''));
 }
 function bangunSlide(d) {
-  var L = susunLaporan(d), s = [], no = 0, tutup = baris(L.penutup);
+  var L = susunLaporan(d), s = [], tutup = baris(L.penutup);
   var lines = baris(L.instruksi), b2 = L.item.filter(function (x) { return x.b !== 3; }), b3 = L.item.filter(function (x) { return x.b === 3; });
   var kj = slideKejadian(L, d.bulan);
   var bagian = [];
   if (lines.length) bagian.push([L.bagian[0], 'ins']);
   if (b2.length || kj) bagian.push([L.bagian[1], 'peng']);
   if (b3.length) bagian.push([L.bagian[2], 'regu']);
-  s.push(slide('sampul', '<img class="lg" src="./icon-192.png" alt=""><h1>' + h(L.judul) + '</h1><h2>' + h(L.subjudul) + '</h2><div class="gar"></div><p class="wil">' + h(L.wilayah) + '</p><p class="bln">' + h(bulanPanjang(d.bulan)) + '</p>'));
-  if (bagian.length) s.push(slide('agenda', bagian.map(function (b, i) { return '<div class="ag">' + hex(i + 1) + '<span class="jd">' + h(b[0]) + '</span></div>'; }).join('')));
+  s.push(slide('sampul', '<img class="lg" src="./logo.png" alt=""><h1>' + h(L.judul) + '</h1><h2>' + h(L.subjudul) + '</h2><div class="gar"></div><p class="wil">' + h(L.wilayah) + '</p><p class="bln">' + h(bulanPanjang(d.bulan)) + '</p>'));
   bagian.forEach(function (b) {
-    no++;
-    s.push(slide('bagi', hex(no) + '<h2>' + h(b[0]) + '</h2><div class="gar"></div>'));
     if (b[1] === 'ins') {
       for (var i = 0; i < lines.length; i += 7) s.push(slide('ins', '<h2>' + h(b[0]) + '</h2><ul>' + lines.slice(i, i + 7).map(function (x) { return '<li>' + h(x.replace(/^[-•*]\s*/, '')) + '</li>'; }).join('') + '</ul>'));
     } else if (b[1] === 'peng') { b2.forEach(function (x) { s.push(slideButir(x, d)); }); if (kj) s.push(kj); }
     else b3.forEach(function (x) { s.push(slideButir(x, d)); });
   });
-  s.push(slide('penutup', '<img class="lg" src="./icon-192.png" alt="">' + (tutup[0] ? '<p class="nm">' + h(tutup[0]) + '</p>' : '') + (tutup[1] ? '<h2>' + h(tutup[1]) + '</h2>' : '') + tutup.slice(2).map(function (x) { return '<p class="ar" dir="auto">' + h(x) + '</p>'; }).join('')));
+  s.push(slide('penutup', '<img class="lg" src="./logo.png" alt="">' + (tutup[0] ? '<p class="nm">' + h(tutup[0]) + '</p>' : '') + (tutup[1] ? '<h2>' + h(tutup[1]) + '</h2>' : '') + tutup.slice(2).map(function (x) { return '<p class="ar" dir="auto">' + h(x) + '</p>'; }).join('')));
   return s;
 }
 
@@ -98,12 +95,28 @@ HAL.bulanan = {
       (tampil ? '<div class="deck">' + s.join('') + '</div>' : '<div class="card">' + kosong('Laporan bulan ' + bulanPanjang(d.bulan) + ' belum diterbitkan oleh pengurus.') + '</div>');
     $('#bln', el).onchange = function () { if (bulanSah(this.value)) location.hash = '#/bulanan?bulan=' + this.value; };
     aksiKlik(el, {
-      cetak: function (id, b) { b.disabled = true; lbThumb.then(function () { b.disabled = false; window.print(); }); },
+      cetak: function (id, b) { var t = b.innerHTML; b.disabled = true; b.textContent = 'Menyiapkan foto…'; lbThumb.then(function () { b.disabled = false; b.innerHTML = t; window.print(); }); },
       ubah: function () { formLaporan(d); }
     });
   },
-  setelah: function (el) { lbThumb = muatThumb(el, $$('[data-th]', el).map(function (x) { return x.getAttribute('data-th'); })); }
+  setelah: function (el) {
+    var kotak = $$('.ph[data-th]', el);
+    lbThumb = muatThumb(el, kotak.map(function (x) { return x.getAttribute('data-th'); })).then(function () { return fotoPenuh(el, kotak); });
+  }
 };
+
+/* Ganti thumbnail dengan foto resolusi penuh (HD), 3 sekaligus. Foto disimpan di cache selama sesi. */
+function fotoPenuh(el, kotak) {
+  var antre = kotak.slice(), jalan = [0, 1, 2].map(function () {
+    return (function lanjut() {
+      var x = antre.shift(); if (!x || !el.isConnected) return Promise.resolve();
+      return ambilBerkas('dok', x.getAttribute('data-th')).then(function (f) {
+        return new Promise(function (ok) { var i = new Image(); i.onload = i.onerror = ok; i.src = f.url; }).then(function () { if (x.isConnected) x.innerHTML = '<img alt="" src="' + f.url + '">'; });
+      }, function () { }).then(lanjut);
+    })();
+  });
+  return Promise.all(jalan);
+}
 
 /* ---------- editor ---------- */
 function opsi(daftar, pilih) { return daftar.map(function (o) { var x = Array.isArray(o) ? o : [o, o]; return '<option value="' + h(x[0]) + '"' + (String(x[0]) === String(pilih) ? ' selected' : '') + '>' + h(x[1]) + '</option>'; }).join(''); }
