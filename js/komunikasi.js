@@ -63,20 +63,20 @@ KOM.utas = function (el, ke) {
 
   function gelembung(m) {
     var isi = m.jenis === 'suara' ? '<button type="button" class="kom-suara" data-a="putar" data-id="' + h(m.id) + '">' + ik('play') + '<span>Pesan suara · ' + KOM.dtk(m.durasi || 0) + '</span></button>' : '<span>' + h(m.isi).replace(/\n/g, '<br>') + '</span>';
-    var hapus = (m.saya || Sesi.ketua()) ? '<button type="button" class="kom-x" data-a="hapus" data-id="' + h(m.id) + '" aria-label="Hapus">' + ik('trash') + '</button>' : '';
+    var hapus = !m.tmp && (m.saya || Sesi.ketua()) ? '<button type="button" class="kom-x" data-a="hapus" data-id="' + h(m.id) + '" aria-label="Hapus">' + ik('trash') + '</button>' : '';
     return '<div class="gel ' + (m.saya ? 'saya' : 'lain') + '" data-id="' + h(m.id) + '">' + (!m.saya && !privat ? '<em>' + h(m.dari) + '</em>' : '') + isi + '<small>' + KOM.jam(m.waktu) + hapus + '</small></div>';
   }
   function gambar(bawah) {
     var dekat = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
     box.innerHTML = pesan.length ? pesan.map(gelembung).join('') : '<div class="kosong">Belum ada pesan. Mulai percakapan.</div>';
     if (bawah || dekat) box.scrollTop = box.scrollHeight;
-    if (pesan.length) KOM.tandai(ke, pesan[pesan.length - 1].no);
+    var nyata = pesan.filter(function (m) { return !m.tmp; }); if (nyata.length) KOM.tandai(ke, nyata[nyata.length - 1].no);
   }
   function tambah(daftar) {
     var baru = false;
     daftar.forEach(function (m) { if (!ada[m.id]) { ada[m.id] = 1; pesan.push(m); baru = true; } });
     pesan.sort(function (a, b) { return +a.no - +b.no; });
-    if (pesan.length) terakhir = pesan[pesan.length - 1].no;
+    if (pesan.length) terakhir = pesan.filter(function (m) { return !m.tmp; }).slice(-1).map(function (m) { return m.no; })[0] || terakhir;
     return baru;
   }
   function tarik(awal) {
@@ -109,7 +109,12 @@ KOM.utas = function (el, ke) {
   function kirimTeks() {
     var v = ta.value.trim(); if (!v) return;
     ta.value = ''; ta.style.height = '';
-    kirim({ jenis: 'teks', isi: v }).then(function () { }, function () { ta.value = v; });
+    var tmp = { id: 'tmp' + Date.now(), no: String(Date.now() * 2), saya: true, jenis: 'teks', isi: v, dari: '', waktu: hariIni(), tmp: 1 };
+    ada[tmp.id] = 1; pesan.push(tmp); gambar(true);                      // tampil seketika, tanpa menunggu server
+    var lepas = function () { delete ada[tmp.id]; pesan = pesan.filter(function (m) { return m !== tmp; }); };
+    API.panggil('chat.kirim', { ke: ke, jenis: 'teks', isi: v }, { senyap: true, diam: true }).then(function (m) {
+      lepas(); tambah([m]); gambar(true); t0 = Date.now();
+    }, function (e) { lepas(); gambar(false); ta.value = v; galatUmum(e); });
   }
   $('#kf', el).onsubmit = function (e) { e.preventDefault(); kirimTeks(); };
   ta.onkeydown = function (e) { if (e.key === 'Enter' && !e.shiftKey && window.innerWidth > 700) { e.preventDefault(); kirimTeks(); } };

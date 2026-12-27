@@ -243,3 +243,64 @@ img.penuh{max-width:100%;max-height:75vh;margin:auto;display:block}
 .logo-kartu p{margin:4px 0 8px}
 @media print{.dot{display:none}}
 .slide.butir h2,.slide.butir .tg,.slide.ins h2,.slide.kjd h2{padding-right:27%}
+
+/* ---- Kartu anggota ---- */
+.idw{container-type:inline-size;width:100%;max-width:520px;margin:0 auto}
+.idw.v{max-width:330px}
+.idc{position:relative;width:100%;aspect-ratio:85.6/54;background:#fff;border-radius:3cqw;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.25);font-family:Arial,Helvetica,sans-serif;color:#111;line-height:1.15}
+.idc.bel{aspect-ratio:54/85.6}
+.idc *{box-sizing:border-box}
+.dep .band{position:absolute;left:0;right:0;top:0;height:9.5cqw;background:#b3121f;color:#fff;text-align:center;display:flex;align-items:center;justify-content:center}
+.dep .band b{font-size:5.2cqw;letter-spacing:.2cqw}
+.dep .band i{position:absolute;left:2.5cqw;top:1cqw;font-style:normal;color:#f2c200;font-size:2cqw}
+.dep .strip{position:absolute;left:0;right:0;top:9.5cqw;height:10cqw;background:#fff;display:flex;align-items:center;gap:2cqw;padding:0 3cqw;border-bottom:.4cqw solid #b3121f}
+.dep .strip .lamb{height:8.5cqw;width:auto}
+.dep .strip .org{font-size:3.7cqw;font-weight:700;letter-spacing:-.1cqw}
+.dep .strip .kd{font-size:6.5cqw;font-weight:800;margin-left:1cqw}
+.dep .strip .lgo{height:12cqw;width:auto;margin-left:auto;position:relative;top:-3cqw}
+.dep{background:linear-gradient(180deg,#fff 40%,#fff4cf 100%)}
+.dep .fot{position:absolute;left:4cqw;top:21.5cqw;width:23cqw;text-align:center}
+.fot img,.fot .nofoto{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;background:#b3121f;color:#fff;font-size:3cqw;text-align:center}
+.fot .nofoto{display:grid;place-items:center}
+.dep .fot small{display:block;font-size:2.3cqw;margin-top:1.2cqw;line-height:1.2}
+.dep .fot small b{font-size:3.2cqw}
+.dep .no{position:absolute;right:4cqw;top:20.5cqw;font-size:3.4cqw;font-weight:800;letter-spacing:.2cqw}
+.dep .dt{position:absolute;left:31cqw;top:25.5cqw;width:40cqw;display:grid;gap:.7cqw;font-size:2.9cqw;font-weight:700}
+.dep .dt b{font-size:3.3cqw}
+.dep .dt .al{font-size:2.5cqw;line-height:1.2}
+.qr{background:#fff;padding:.8cqw}
+.qr svg{display:block;width:100%;height:auto}
+.dep .qr{position:absolute;right:4cqw;top:25.5cqw;width:22cqw}
+.dep .ttd{position:absolute;left:48cqw;bottom:1cqw;width:48cqw;font-size:2.3cqw;display:grid;gap:.4cqw;text-align:center}
+.dep .ttd img{height:6cqw;justify-self:center;object-fit:contain}
+.dep .ttd em{height:5cqw}
+.dep .ttd b{font-size:2.2cqw}
+.bel .band{position:absolute;left:0;right:0;top:0;height:25cqw;background:#b3121f;display:flex;align-items:center;justify-content:space-between;padding:0 6cqw}
+.bel .band div{display:grid}
+.bel .ksk{color:#ffd400;font-size:13cqw;line-height:1;font-weight:900}
+.bel .kmp{color:#fff;font-size:6.5cqw;font-weight:800}
+.bel .lamb{height:16cqw;width:auto}
+.bel .isi{position:absolute;left:6cqw;right:6cqw;top:31cqw;display:flex;gap:6cqw;align-items:center}
+.bel .isi .fot{width:46%}
+.bel .isi .lgo{width:40%;height:auto}
+.bel .nm{position:absolute;left:0;right:0;top:91cqw;text-align:center;font-size:6cqw;font-weight:800}
+.bel .jb{position:absolute;left:0;right:0;top:100cqw;text-align:center;font-size:4.5cqw;font-weight:600}
+.bel .kode{position:absolute;left:0;right:0;top:107cqw;text-align:center;font-size:4.3cqw;font-weight:700;letter-spacing:.2cqw}
+.bel .qr{position:absolute;left:6cqw;bottom:5cqw;width:34cqw}
+.pasangan{display:grid;gap:14px;justify-items:center}
+@media(min-width:900px){.pasangan{grid-template-columns:1.6fr 1fr;align-items:start}}
+.berkas-kartu{display:grid;gap:8px;border:1px dashed var(--line,#cfd6e2);border-radius:12px;padding:10px}
+.pratinjau{max-width:120px;border-radius:8px}
+.materi{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.materi p{margin:4px 0}
+#cetak-kartu{display:none}
+@media print{
+ body.cetak-kartu-aktif>*:not(#cetak-kartu){display:none!important}
+ body.cetak-kartu-aktif #cetak-kartu{display:block}
+ #cetak-kartu .halaman-kartu{display:flex;gap:8mm;align-items:flex-start;margin-bottom:10mm;break-inside:avoid}
+ #cetak-kartu .idw{width:85.6mm;max-width:none;margin:0}
+ #cetak-kartu .idw.v{width:54mm}
+ #cetak-kartu .idc{box-shadow:0 0 0 .2mm #999}
+}
+
+.modal.kartu-modal{max-width:960px;width:96vw}

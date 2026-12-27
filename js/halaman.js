@@ -412,7 +412,7 @@ HAL.laporan = {
   muat: function (q) { return [['laporan.data', q.tahun ? { tahun: q.tahun } : {}]]; },
   gambar: function (el, d) {
     d = d[0];
-    el.innerHTML = '<div class="cetak-saja"><h1>Laporan Tahunan ' + h(d.tahun) + '</h1><p>SENKOM REG. TUMBANG TITI</p></div><div class="row between cetak-hilang"><select class="in" id="th" style="width:auto" aria-label="Tahun">' + d.daftarTahun.map(function (t) { return '<option' + (t === d.tahun ? ' selected' : '') + '>' + h(t) + '</option>'; }).join('') + '</select><div class="row"><button class="btn" data-a="excel">' + ik('down') + 'Ekspor Excel</button><button class="btn utama" data-a="pdf">' + ik('file') + 'Cetak / PDF</button></div></div>' +
+    el.innerHTML = '<div class="cetak-saja"><h1>Laporan Tahunan ' + h(d.tahun) + '</h1><p>' + INFO.nama() + '</p></div><div class="row between cetak-hilang"><select class="in" id="th" style="width:auto" aria-label="Tahun">' + d.daftarTahun.map(function (t) { return '<option' + (t === d.tahun ? ' selected' : '') + '>' + h(t) + '</option>'; }).join('') + '</select><div class="row"><button class="btn" data-a="excel">' + ik('down') + 'Ekspor Excel</button><button class="btn utama" data-a="pdf">' + ik('file') + 'Cetak / PDF</button></div></div>' +
       '<div class="g4">' + stat('Total kegiatan', d.kegiatan.length, 'cal') + stat('Anggota aktif saat ini', d.anggota, 'users') + stat('Total kehadiran', d.peserta, 'shield') + stat('Berkas dokumentasi', d.dokumentasi, 'img') + '</div>' +
       '<div class="dua"><div class="card"><h3>Kegiatan per bulan</h3>' + grafikBulan(d.perBulan, true) + '</div><div class="card stack"><h3>Jenis kegiatan</h3>' + donat(d.perJenis) + '</div></div>' +
       '<div class="card" style="padding:0;overflow:hidden"><div class="tabel"><table><thead><tr><th>Tanggal</th><th>Kegiatan</th><th>Lokasi</th><th>PJ</th><th>Peserta</th><th>Dok.</th></tr></thead><tbody>' + (d.kegiatan.map(function (k) { return '<tr><td>' + tgl(k.tanggal) + '</td><td><b>' + h(k.nama) + '</b><br><span class="muted small">' + h(k.jenis) + '</span></td><td>' + h(k.lokasi) + '</td><td>' + h(k.pj) + '</td><td>' + h(k.peserta) + '</td><td>' + k.dok + '</td></tr>'; }).join('') || '<tr><td colspan="6">' + kosong('Belum ada kegiatan pada tahun ini.') + '</td></tr>') + '</tbody></table></div></div>';
@@ -420,7 +420,7 @@ HAL.laporan = {
     aksiKlik(el, {
       pdf: function () { window.print(); },
       excel: function () {
-        unduh(xlsx('Laporan ' + d.tahun, [['LAPORAN TAHUNAN ' + d.tahun + ' - SENKOM REG. TUMBANG TITI'], ['Total kegiatan', d.kegiatan.length], ['Anggota aktif', d.anggota], ['Total kehadiran', d.peserta], [], ['Tanggal', 'Nama kegiatan', 'Jenis', 'Lokasi', 'Penanggung jawab', 'Peserta', 'Dokumentasi']].concat(d.kegiatan.map(function (k) { return [k.tanggal, k.nama, k.jenis, k.lokasi, k.pj, +k.peserta || 0, k.dok]; }))), 'Laporan-Senkom-' + d.tahun + '.xlsx');
+        unduh(xlsx('Laporan ' + d.tahun, [['LAPORAN TAHUNAN ' + d.tahun + ' - ' + INFO.nama() + ''], ['Total kegiatan', d.kegiatan.length], ['Anggota aktif', d.anggota], ['Total kehadiran', d.peserta], [], ['Tanggal', 'Nama kegiatan', 'Jenis', 'Lokasi', 'Penanggung jawab', 'Peserta', 'Dokumentasi']].concat(d.kegiatan.map(function (k) { return [k.tanggal, k.nama, k.jenis, k.lokasi, k.pj, +k.peserta || 0, k.dok]; }))), 'Laporan-Senkom-' + d.tahun + '.xlsx');
       }
     });
   }

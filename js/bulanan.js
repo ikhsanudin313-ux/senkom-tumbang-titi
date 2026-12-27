@@ -15,10 +15,10 @@ function butirDariKegiatan(k) {
 function laporanBawaan(d) {
   var bln = d.daftar.filter(function (k) { return String(k.tanggal).slice(0, 7) === d.bulan; });
   return {
-    judul: 'LAPORAN KEGIATAN', subjudul: 'SENKOM MITRA POLRI', wilayah: 'REG. TUMBANG TITI',
+    judul: 'LAPORAN KEGIATAN', subjudul: 'SENKOM MITRA POLRI', wilayah: INFO.s('nama1').replace(/^SENKOM\s*/i, '') + ' ' + INFO.s('nama2'),
     bagian: ['Instruksi & Himbauan', 'Kegiatan Pengurus', 'Kegiatan Regu'], instruksi: '',
     item: bln.map(butirDariKegiatan), kejadian: {},
-    penutup: 'Pengurus Senkom Mitra Polri Reg. Tumbang Titi\nTerima Kasih\nالحمد لله جزاكم الله خيرا\nوالسلام عليكم ورحمة الله وبركاته'
+    penutup: 'Pengurus Senkom Mitra Polri ' + INFO.judul().replace(/^Senkom\s*/i, '') + '\nTerima Kasih\nالحمد لله جزاكم الله خيرا\nوالسلام عليكم ورحمة الله وبركاته'
   };
 }
 function susunLaporan(d) {
@@ -33,7 +33,7 @@ function susunLaporan(d) {
 
 /* ---------- slide ---------- */
 function slide(kelas, isi) {
-  return '<section class="slide ' + kelas + '"><div class="logo"><img data-logo src="' + LOGO.src() + '" alt=""><svg class="lt" viewBox="0 0 220 100" aria-label="SENKOM MITRA POLRI TUMBANG TITI"><text x="0" y="40" font-size="46" textLength="220" lengthAdjust="spacingAndGlyphs">SENKOM</text><text x="0" y="68" font-size="27" textLength="220" lengthAdjust="spacingAndGlyphs">MITRA POLRI</text><text x="0" y="94" font-size="19" textLength="220" lengthAdjust="spacing">TUMBANG TITI</text></svg></div><div class="k">' + isi + '</div></section>';
+  return '<section class="slide ' + kelas + '"><div class="logo"><img data-logo src="' + LOGO.src() + '" alt=""><svg class="lt" viewBox="0 0 220 100" aria-label="SENKOM MITRA POLRI TUMBANG TITI"><text x="0" y="40" font-size="46" textLength="220" lengthAdjust="spacingAndGlyphs">SENKOM</text><text x="0" y="68" font-size="27" textLength="220" lengthAdjust="spacingAndGlyphs">MITRA POLRI</text><text x="0" y="94" font-size="19" textLength="220" lengthAdjust="spacing">' + h(INFO.s('nama2')) + '</text></svg></div><div class="k">' + isi + '</div></section>';
 }
 function hex(n) { return '<span class="hex">MATERI<b>' + n + '</b></span>'; }
 function paragraf(t) { return baris(t).map(function (x) { return '<p>' + h(x) + '</p>'; }).join(''); }
@@ -116,7 +116,7 @@ var BLN3 = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt'
 function bangunTahun(d, foto) {
   var keg = d.kegiatan.slice().sort(function (a, b) { return String(a.tanggal) < String(b.tanggal) ? -1 : 1; }), s = [], per = BLN3.map(function () { return 0; });
   keg.forEach(function (k) { per[+String(k.tanggal).slice(5, 7) - 1]++; });
-  var mx = Math.max.apply(null, per.concat([1])), tutup = baris('Pengurus Senkom Mitra Polri Reg. Tumbang Titi\nTerima Kasih\nالحمد لله جزاكم الله خيرا\nوالسلام عليكم ورحمة الله وبركاته');
+  var mx = Math.max.apply(null, per.concat([1])), tutup = baris('Pengurus Senkom Mitra Polri ' + INFO.judul().replace(/^Senkom\s*/i, '') + '\nTerima Kasih\nالحمد لله جزاكم الله خيرا\nوالسلام عليكم ورحمة الله وبركاته');
   s.push(slide('sampul', '<img class="lg" data-logo src="' + LOGO.src() + '" alt=""><h1>LAPORAN TAHUNAN</h1><h2>SENKOM MITRA POLRI</h2><div class="gar"></div><p class="wil">REG. TUMBANG TITI</p><p class="bln">Tahun ' + h(d.tahun) + '</p>'));
   s.push(slide('rks', '<h2>RINGKASAN KEGIATAN ' + h(d.tahun) + '</h2><div class="rg"><div><b>' + keg.length + '</b><span>Total kegiatan</span></div><div><b>' + d.anggota + '</b><span>Anggota aktif</span></div><div><b>' + d.peserta + '</b><span>Total kehadiran</span></div><div><b>' + d.dokumentasi + '</b><span>Berkas dokumentasi</span></div></div>' +
     '<div class="b12">' + per.map(function (n, i) { return '<div><s>' + (n || '') + '</s><i style="height:' + Math.round(n / mx * 70) + '%"></i><span>' + BLN3[i] + '</span></div>'; }).join('') + '</div>'));
@@ -137,7 +137,7 @@ HAL.laporan = {
         lbThumb.then(function () { return fotoPenuh(el, $$('.ph[data-th]', el), function (n, total) { b.textContent = 'Menyiapkan foto ' + n + '/' + total; }); }).then(function () { b.disabled = false; b.innerHTML = t; window.print(); });
       },
       excel: function () {
-        unduh(xlsx('Laporan ' + d.tahun, [['LAPORAN TAHUNAN ' + d.tahun + ' - SENKOM REG. TUMBANG TITI'], ['Total kegiatan', d.kegiatan.length], ['Anggota aktif', d.anggota], ['Total kehadiran', d.peserta], [], ['Tanggal', 'Nama kegiatan', 'Jenis', 'Lokasi', 'Penanggung jawab', 'Peserta', 'Dokumentasi']].concat(d.kegiatan.map(function (k) { return [k.tanggal, k.nama, k.jenis, k.lokasi, k.pj, +k.peserta || 0, k.dok]; }))), 'Laporan-Senkom-' + d.tahun + '.xlsx');
+        unduh(xlsx('Laporan ' + d.tahun, [['LAPORAN TAHUNAN ' + d.tahun + ' - ' + INFO.nama() + ''], ['Total kegiatan', d.kegiatan.length], ['Anggota aktif', d.anggota], ['Total kehadiran', d.peserta], [], ['Tanggal', 'Nama kegiatan', 'Jenis', 'Lokasi', 'Penanggung jawab', 'Peserta', 'Dokumentasi']].concat(d.kegiatan.map(function (k) { return [k.tanggal, k.nama, k.jenis, k.lokasi, k.pj, +k.peserta || 0, k.dok]; }))), 'Laporan-Senkom-' + d.tahun + '.xlsx');
       }
     });
   },
