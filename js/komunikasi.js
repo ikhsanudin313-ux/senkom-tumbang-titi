@@ -63,7 +63,7 @@ KOM.utas = function (el, ke) {
 
   function gelembung(m) {
     var isi = m.jenis === 'suara' ? '<button type="button" class="kom-suara" data-a="putar" data-id="' + h(m.id) + '">' + ik('play') + '<span>Pesan suara · ' + KOM.dtk(m.durasi || 0) + '</span></button>' : '<span>' + h(m.isi).replace(/\n/g, '<br>') + '</span>';
-    var hapus = !m.tmp && (m.saya || Sesi.ketua()) ? '<button type="button" class="kom-x" data-a="hapus" data-id="' + h(m.id) + '" aria-label="Hapus">' + ik('trash') + '</button>' : '';
+    var hapus = !m.tmp && (m.saya || Sesi.admin()) ? '<button type="button" class="kom-x" data-a="hapus" data-id="' + h(m.id) + '" aria-label="Hapus">' + ik('trash') + '</button>' : '';
     return '<div class="gel ' + (m.saya ? 'saya' : 'lain') + '" data-id="' + h(m.id) + '">' + (!m.saya && !privat ? '<em>' + h(m.dari) + '</em>' : '') + isi + '<small>' + KOM.jam(m.waktu) + hapus + '</small></div>';
   }
   function gambar(bawah) {
@@ -173,10 +173,7 @@ KOM.ubahLogo = function (file) {
   });
 };
 (function () {
-  var asli = HAL.akun.gambar;
-  HAL.akun.gambar = function (el, d, q) {
-    asli.call(this, el, d, q);
-    if (!Sesi.ketua()) return;
+  KOM.kartuLogo = function (el) {
     var k = document.createElement('div'); k.className = 'card logo-kartu';
     k.innerHTML = '<img data-logo src="' + LOGO.src() + '" alt="Logo"><div><b>Logo aplikasi</b><p class="muted small">Tampil di menu, halaman masuk, dan semua laporan. PNG transparan paling bagus.</p><div class="row"><label class="btn emas" for="lgf">Ganti logo</label><input id="lgf" type="file" accept="image/png,image/jpeg,image/webp" hidden><button type="button" class="btn" id="lgx">Kembalikan bawaan</button></div></div>';
     el.insertBefore(k, el.firstChild);

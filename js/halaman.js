@@ -142,7 +142,7 @@ HAL.pengurus = {
     var pilih = periode.indexOf(Router.ingat.periode) > -1 ? Router.ingat.periode : periode[0];
     function urutan(x) { var i = JABATAN.indexOf(x.jabatan); return i < 0 ? 99 : i; }
     el.innerHTML = '<div class="row between"><div class="row">' + (periode.length ? '<select class="in" id="periode" style="width:auto" aria-label="Periode">' + periode.map(function (p) { return '<option' + (p === pilih ? ' selected' : '') + '>' + h(p) + '</option>'; }).join('') + '</select>' : '') + '</div>' +
-      (Sesi.ketua() ? '<button class="btn emas" data-a="tambah">' + ik('plus') + 'Tambah Pengurus</button>' : '') + '</div><div id="grup" class="stack"></div>';
+      (Sesi.pengatur() ? '<button class="btn emas" data-a="tambah">' + ik('plus') + 'Tambah Pengurus</button>' : '') + '</div><div id="grup" class="stack"></div>';
     function gambarGrup() {
       var r = semua.filter(function (x) { return x.periode === pilih; }).sort(function (a, b) { return urutan(a) - urutan(b); });
       var grup = [['Pimpinan', /^(Wakil )?Ketua/], ['Sekretariat & Keuangan', /Sekretaris|Bendahara/], ['Koordinator & Bidang', /./]], sisa = r;
@@ -157,7 +157,7 @@ HAL.pengurus = {
       tambah: function () { formPengurus(); },
       lihat: function (id) {
         var x = cari(semua, id);
-        var p = lapis('Detail pengurus', '<div class="orang"><span class="av">' + inisial(x.nama) + '</span><div><b>' + h(x.nama) + '</b><br><span class="muted">' + h(x.jabatan) + '</span></div></div><div class="daftar">' + [['Periode', x.periode], ['No. HP', x.no_hp], ['Email', x.email], ['Alamat', x.alamat], ['Status', x.status]].filter(function (f) { return f[1] !== undefined; }).map(function (f) { return '<div><span class="muted small">' + f[0] + '</span><br>' + h(f[1] || '-') + '</div>'; }).join('') + '</div>' + (Sesi.ketua() ? '<button class="btn utama" id="ubah">' + ik('edit') + 'Ubah</button>' : ''), true);
+        var p = lapis('Detail pengurus', '<div class="orang"><span class="av">' + inisial(x.nama) + '</span><div><b>' + h(x.nama) + '</b><br><span class="muted">' + h(x.jabatan) + '</span></div></div><div class="daftar">' + [['Periode', x.periode], ['No. HP', x.no_hp], ['Email', x.email], ['Alamat', x.alamat], ['Status', x.status]].filter(function (f) { return f[1] !== undefined; }).map(function (f) { return '<div><span class="muted small">' + f[0] + '</span><br>' + h(f[1] || '-') + '</div>'; }).join('') + '</div>' + (Sesi.pengatur() ? '<button class="btn utama" id="ubah">' + ik('edit') + 'Ubah</button>' : ''), true);
         if ($('#ubah', p)) $('#ubah', p).onclick = function () { formPengurus(x); };
       }
     });
@@ -402,7 +402,7 @@ HAL.suara = {
   }
 };
 
-/* ================= LAPORAN TAHUNAN ================= */
+/* ================= LAPORAN KEGIATAN TAHUN ================= */
 function donat(per) {
   var total = per.reduce(function (n, x) { return n + x.jumlah; }, 0), geser = 25;
   if (!total) return kosong('Belum ada kegiatan.');
@@ -412,7 +412,7 @@ HAL.laporan = {
   muat: function (q) { return [['laporan.data', q.tahun ? { tahun: q.tahun } : {}]]; },
   gambar: function (el, d) {
     d = d[0];
-    el.innerHTML = '<div class="cetak-saja"><h1>Laporan Tahunan ' + h(d.tahun) + '</h1><p>' + INFO.nama() + '</p></div><div class="row between cetak-hilang"><select class="in" id="th" style="width:auto" aria-label="Tahun">' + d.daftarTahun.map(function (t) { return '<option' + (t === d.tahun ? ' selected' : '') + '>' + h(t) + '</option>'; }).join('') + '</select><div class="row"><button class="btn" data-a="excel">' + ik('down') + 'Ekspor Excel</button><button class="btn utama" data-a="pdf">' + ik('file') + 'Cetak / PDF</button></div></div>' +
+    el.innerHTML = '<div class="cetak-saja"><h1>Laporan Kegiatan ' + h(d.tahun) + '</h1><p>' + INFO.nama() + '</p></div><div class="row between cetak-hilang"><select class="in" id="th" style="width:auto" aria-label="Tahun">' + d.daftarTahun.map(function (t) { return '<option' + (t === d.tahun ? ' selected' : '') + '>' + h(t) + '</option>'; }).join('') + '</select><div class="row"><button class="btn" data-a="excel">' + ik('down') + 'Ekspor Excel</button><button class="btn utama" data-a="pdf">' + ik('file') + 'Cetak / PDF</button></div></div>' +
       '<div class="g4">' + stat('Total kegiatan', d.kegiatan.length, 'cal') + stat('Anggota aktif saat ini', d.anggota, 'users') + stat('Total kehadiran', d.peserta, 'shield') + stat('Berkas dokumentasi', d.dokumentasi, 'img') + '</div>' +
       '<div class="dua"><div class="card"><h3>Kegiatan per bulan</h3>' + grafikBulan(d.perBulan, true) + '</div><div class="card stack"><h3>Jenis kegiatan</h3>' + donat(d.perJenis) + '</div></div>' +
       '<div class="card" style="padding:0;overflow:hidden"><div class="tabel"><table><thead><tr><th>Tanggal</th><th>Kegiatan</th><th>Lokasi</th><th>PJ</th><th>Peserta</th><th>Dok.</th></tr></thead><tbody>' + (d.kegiatan.map(function (k) { return '<tr><td>' + tgl(k.tanggal) + '</td><td><b>' + h(k.nama) + '</b><br><span class="muted small">' + h(k.jenis) + '</span></td><td>' + h(k.lokasi) + '</td><td>' + h(k.pj) + '</td><td>' + h(k.peserta) + '</td><td>' + k.dok + '</td></tr>'; }).join('') || '<tr><td colspan="6">' + kosong('Belum ada kegiatan pada tahun ini.') + '</td></tr>') + '</tbody></table></div></div>';
@@ -420,7 +420,7 @@ HAL.laporan = {
     aksiKlik(el, {
       pdf: function () { window.print(); },
       excel: function () {
-        unduh(xlsx('Laporan ' + d.tahun, [['LAPORAN TAHUNAN ' + d.tahun + ' - ' + INFO.nama() + ''], ['Total kegiatan', d.kegiatan.length], ['Anggota aktif', d.anggota], ['Total kehadiran', d.peserta], [], ['Tanggal', 'Nama kegiatan', 'Jenis', 'Lokasi', 'Penanggung jawab', 'Peserta', 'Dokumentasi']].concat(d.kegiatan.map(function (k) { return [k.tanggal, k.nama, k.jenis, k.lokasi, k.pj, +k.peserta || 0, k.dok]; }))), 'Laporan-Senkom-' + d.tahun + '.xlsx');
+        unduh(xlsx('Laporan ' + d.tahun, [['LAPORAN KEGIATAN TAHUN ' + d.tahun + ' - ' + INFO.nama() + ''], ['Total kegiatan', d.kegiatan.length], ['Anggota aktif', d.anggota], ['Total kehadiran', d.peserta], [], ['Tanggal', 'Nama kegiatan', 'Jenis', 'Lokasi', 'Penanggung jawab', 'Peserta', 'Dokumentasi']].concat(d.kegiatan.map(function (k) { return [k.tanggal, k.nama, k.jenis, k.lokasi, k.pj, +k.peserta || 0, k.dok]; }))), 'Laporan-Senkom-' + d.tahun + '.xlsx');
       }
     });
   }
@@ -431,24 +431,39 @@ function tampilSandi(r) {
   var el = lapis('Catat kata sandi sementara', '<p>Berikan kepada pemilik akun. <b>Hanya ditampilkan sekali</b> dan wajib diganti saat pertama masuk.</p><div class="card"><div>Username: <b>' + h(r.username) + '</b></div><div>Kata sandi: <b style="font-family:monospace;font-size:18px">' + h(r.sandi) + '</b></div></div><button class="btn utama" id="salin">Salin</button>');
   $('#salin', el).onclick = function () { navigator.clipboard.writeText('Username: ' + r.username + '\nKata sandi: ' + r.sandi).then(function () { toast('Tersalin'); }, function () { toast('Salin manual dari layar.', true); }); };
 }
+var JABATAN_AKUN = ['Ketua Kecamatan', 'Sekretaris Kecamatan', 'Bendahara', 'Wakil Ketua', 'Wakil Sekretaris', 'Humas', 'Koordinator Bidang', 'Operator'];
+function peranTag(p) { return p === 'Admin' ? 'merah' : p === 'Ketua' ? 'gold' : p === 'Sekretaris' ? 'navy' : p === 'Pengurus' ? 'hijau' : ''; }
+function daftarPeran() { var l = ['Anggota', 'Pengurus', 'Sekretaris', 'Ketua']; if (Sesi.me.peran === 'Admin') l.push('Admin'); return l; }
+function formAkun(x) {
+  var d = x || {}, peran = daftarPeran();
+  var f = [['nama', 'Nama lengkap', 'text', 0, 1]];
+  if (!x) f.push(['username', 'Username', 'text', 0, 1]);
+  f.push(['peran', 'Peran (hak akses)', 'select', peran, 1], ['jabatan', 'Jabatan (bebas, ketik sendiri)', 'text', JABATAN_AKUN], ['kecamatan', 'Kecamatan (bila pengurus kecamatan)', 'text', typeof SATUAN !== 'undefined' ? SATUAN : null]);
+  return formHtml(f, d, x ? 'Simpan perubahan' : 'Buat akun', '<p class="muted small">Admin, Ketua, Sekretaris: boleh mengubah data & pengaturan. Pengurus: input data & membuat laporan. Anggota: hanya melihat.</p>');
+}
 HAL.akun = {
   muat: function () { return [['akun.list', {}]]; },
   gambar: function (el, d) {
     var semua = d[0], f = Router.ingat.akun || '';
     var aktif = semua.filter(function (x) { return x.status === 'Aktif'; }).length;
-    el.innerHTML = '<div class="g3">' + stat('Total akun', semua.length, 'users') + stat('Aktif', aktif, 'on') + stat('Nonaktif', semua.length - aktif, 'off') + '</div><div class="row between"><select class="in" id="fp" style="width:auto" aria-label="Peran"><option value="">Semua peran</option>' + ['Ketua', 'Sekretaris', 'Anggota'].map(function (p) { return '<option' + (p === f ? ' selected' : '') + '>' + p + '</option>'; }).join('') + '</select><button class="btn emas" data-a="baru">' + ik('plus') + 'Buat Akun</button></div><div class="card" style="padding:0;overflow:hidden"><div class="tabel"><table class="kartu"><thead><tr><th>Pengguna</th><th>Peran</th><th>Terakhir masuk</th><th>Status</th><th>Aksi</th></tr></thead><tbody></tbody></table></div></div>';
+    el.innerHTML = '<div class="g3">' + stat('Total akun', semua.length, 'users') + stat('Aktif', aktif, 'on') + stat('Nonaktif', semua.length - aktif, 'off') + '</div><div class="row between"><select class="in" id="fp" style="width:auto" aria-label="Peran"><option value="">Semua peran</option>' + ['Admin', 'Ketua', 'Sekretaris', 'Pengurus', 'Anggota'].map(function (p) { return '<option' + (f === p ? ' selected' : '') + '>' + p + '</option>'; }).join('') + '</select><button class="btn emas" data-a="baru">' + ik('plus') + 'Buat akun</button></div><div class="card tabel"><table><thead><tr><th>Akun</th><th>Peran</th><th>Terakhir masuk</th><th>Status</th><th></th></tr></thead><tbody></tbody></table></div>';
     function isi() {
       $('tbody', el).innerHTML = semua.filter(function (x) { return !f || x.peran === f; }).map(function (x) {
-        var saya = x.id === Sesi.me.id;
-        return '<tr><td><div class="orang"><span class="av">' + inisial(x.nama) + '</span><div><b>' + h(x.nama) + '</b><br><span class="muted small">' + h(x.username) + '</span></div></div></td><td><span class="tag ' + (x.peran === 'Ketua' ? 'gold' : x.peran === 'Sekretaris' ? 'navy' : '') + '">' + h(x.peran) + '</span></td><td>' + (x.login ? tgl(x.login) : 'Belum pernah') + '</td><td>' + tagStatus(x.status) + '</td><td>' + (saya ? '<span class="muted small">Akun Anda</span>' : '<button class="btn kecil" data-a="status" data-id="' + h(x.id) + '">' + (x.status === 'Aktif' ? 'Nonaktifkan' : 'Aktifkan') + '</button> <button class="btn kecil" data-a="reset" data-id="' + h(x.id) + '">Reset sandi</button>') + '</td></tr>';
+        var saya = x.id === Sesi.me.id, kunciAdmin = x.peran === 'Admin' && Sesi.me.peran !== 'Admin';
+        var ket = [x.jabatan, x.kecamatan].filter(Boolean).join(' · ');
+        return '<tr><td><div class="orang"><span class="av">' + inisial(x.nama) + '</span><div><b>' + h(x.nama) + '</b><br><span class="muted small">' + h(x.username) + (ket ? ' · ' + h(ket) : '') + '</span></div></div></td><td><span class="tag ' + peranTag(x.peran) + '">' + h(x.peran) + '</span></td><td>' + (x.login ? tgl(x.login) : 'Belum pernah') + '</td><td>' + tagStatus(x.status) + '</td><td>' + (saya ? '<span class="muted small">Akun Anda</span>' : kunciAdmin ? '<span class="muted small">Hanya Admin</span>' : '<button class="btn kecil" data-a="ubah" data-id="' + h(x.id) + '">Ubah</button> <button class="btn kecil" data-a="status" data-id="' + h(x.id) + '">' + (x.status === 'Aktif' ? 'Nonaktifkan' : 'Aktifkan') + '</button> <button class="btn kecil" data-a="reset" data-id="' + h(x.id) + '">Reset sandi</button>') + '</td></tr>';
       }).join('');
     }
     isi();
     $('#fp', el).onchange = function () { f = Router.ingat.akun = this.value; isi(); };
     aksiKlik(el, {
       baru: function () {
-        var p = lapis('Buat akun', formHtml([['nama', 'Nama lengkap', 'text', 0, 1], ['username', 'Username', 'text', 0, 1], ['peran', 'Peran', 'select', ['Anggota', 'Sekretaris', 'Ketua'], 1]], {}, 'Buat akun'));
+        var p = lapis('Buat akun', formAkun());
         kirimForm($('form', p), function (v) { return T('akun.buat', v).then(function (r) { Router.render(true); tampilSandi(r); }); });
+      },
+      ubah: function (id) {
+        var x = cari(semua, id), p = lapis('Ubah akun · ' + x.username, formAkun(x));
+        kirimForm($('form', p), function (v) { v.id = id; return T('akun.ubah', v).then(function () { tutupLapis(p); Router.render(true); toast('Akun diperbarui'); }); });
       },
       status: function (id) { var x = cari(semua, id), a = x.status !== 'Aktif'; yakin(a ? 'Aktifkan akun' : 'Nonaktifkan akun', 'Akun ' + x.username + (a ? ' bisa masuk kembali.' : ' tidak bisa masuk lagi.'), 'Ya', function () { return T('akun.status', { id: id, aktif: a }); }); },
       reset: function (id) {

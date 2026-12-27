@@ -44,10 +44,11 @@ var LOGO = {
   }
 };
 var INFO = {
-  awal: { nama1: 'SENKOM REG.', nama2: 'TUMBANG TITI', kartu_org: 'SENTRA KOMUNIKASI MITRA POLRI', kartu_kode: 'D', kartu_kota: 'Jakarta', kartu_ttd_jabatan: 'KETUA DEWAN PEMBINA,', kartu_ttd_nama: '', kartu_tahun: '3' },
+  awal: { nama1: 'SENKOM RAYON', nama2: 'TUMBANG TITI', kartu_org: 'SENTRA KOMUNIKASI MITRA POLRI', kartu_kode: 'D', kartu_kota: 'Jakarta', kartu_ttd_jabatan: 'KETUA DEWAN PEMBINA,', kartu_ttd_nama: '', kartu_tahun: '3' },
   baca: function () { var o = {}, k; for (k in this.awal) o[k] = this.awal[k]; try { var t = JSON.parse(localStorage.getItem('senkom_info') || '{}'); for (k in t) if (t[k] !== '') o[k] = t[k]; } catch (e) { } return o; },
   s: function (k) { return this.baca()[k]; },
   nama: function () { var b = this.baca(); return b.nama1 + ' ' + b.nama2; },
+  wilayah: function () { var b = this.baca(), w = String(b.nama1).replace(/^SENKOM\s*/i, '').replace(/^REG\.?$/i, 'RAYON'); return (w + ' ' + b.nama2).trim(); },
   judul: function () { return this.nama().toLowerCase().replace(/(^|[\s.])([a-z])/g, function (m, a, c) { return a + c.toUpperCase(); }); },
   simpan: function (s) { try { localStorage.setItem('senkom_info', JSON.stringify(s)); } catch (e) { } this.pasang(); },
   pasang: function () {
@@ -193,7 +194,8 @@ var Sesi = {
   },
   berakhir: function (pesan) { if (!this.me && !API.token) return; this.hapus(); tutupLapis(); tampilMasuk(pesan); },
   pengurus: function () { return this.me && this.me.peran !== 'Anggota'; },
-  ketua: function () { return this.me && this.me.peran === 'Ketua'; }
+  admin: function () { return !!this.me && (this.me.peran === 'Admin' || this.me.peran === 'Ketua'); },
+  pengatur: function () { return !!this.me && ['Admin', 'Ketua', 'Sekretaris'].indexOf(this.me.peran) >= 0; }
 };
 
 /* ---------- lapisan (modal / laci) ---------- */
@@ -232,12 +234,12 @@ function kirimForm(form, fn) {
 
 /* ---------- router ---------- */
 var HAL = {};
-var MENU = [['dashboard', 'Dashboard', 'home'], ['pengurus', 'Kepengurusan', 'shield'], ['anggota', 'Anggota', 'users'], ['kegiatan', 'Kegiatan', 'cal'], ['dokumentasi', 'Dokumentasi', 'img'], ['materi', 'Materi Pelatihan', 'book'], ['informasi', 'Informasi', 'mega'], ['komunikasi', 'Komunikasi', 'chat'], ['suara', 'Pesan Suara', 'mic'], ['laporan', 'Laporan Tahunan', 'chart'], ['bulanan', 'Laporan Bulanan', 'file'], ['akun', 'Manajemen Akun', 'key'], ['pengaturan', 'Pengaturan', 'gear']];
-function menuSaya() { return MENU.filter(function (m) { return (m[0] !== 'akun' && m[0] !== 'pengaturan') || Sesi.ketua(); }); }
+var MENU = [['dashboard', 'Dashboard', 'home'], ['pengurus', 'Kepengurusan', 'shield'], ['anggota', 'Anggota', 'users'], ['kegiatan', 'Kegiatan', 'cal'], ['dokumentasi', 'Dokumentasi', 'img'], ['materi', 'Materi Pelatihan', 'book'], ['informasi', 'Informasi', 'mega'], ['komunikasi', 'Komunikasi', 'chat'], ['suara', 'Pesan Suara', 'mic'], ['laporan', 'Laporan Kegiatan', 'chart'], ['bulanan', 'Laporan Bulanan', 'file'], ['akun', 'Manajemen Akun', 'key'], ['pengaturan', 'Pengaturan', 'gear']];
+function menuSaya() { return MENU.filter(function (m) { return m[0] === 'akun' ? Sesi.admin() : m[0] === 'pengaturan' ? Sesi.pengatur() : true; }); }
 var Router = {
   nama: '', q: {}, seq: 0, dipakai: {}, ingat: {},
   reset: function () { this.nama = ''; this.ingat = {}; this.seq++; },
-  urai: function () { var x = location.hash.replace(/^#\//, '').split('?'), q = {}; (x[1] || '').split('&').forEach(function (p) { var k = p.split('='); if (k[0]) q[k[0]] = decodeURIComponent(k[1] || ''); }); var n = HAL[x[0]] ? x[0] : 'dashboard'; if (n === 'akun' && !Sesi.ketua()) n = 'dashboard'; return { n: n, q: q }; },
+  urai: function () { var x = location.hash.replace(/^#\//, '').split('?'), q = {}; (x[1] || '').split('&').forEach(function (p) { var k = p.split('='); if (k[0]) q[k[0]] = decodeURIComponent(k[1] || ''); }); var n = HAL[x[0]] ? x[0] : 'dashboard'; if ((n === 'akun' && !Sesi.admin()) || (n === 'pengaturan' && !Sesi.pengatur())) n = 'dashboard'; return { n: n, q: q }; },
   tampilkan: function () {
     if (!Sesi.me) return;
     if (Sesi.me.wajibGanti) return tampilGanti();

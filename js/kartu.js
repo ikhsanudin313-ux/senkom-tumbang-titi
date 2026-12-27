@@ -163,15 +163,17 @@ var KAT_MATERI = ['Dasar Senkom', 'Kepolisian & Hukum', 'Komunikasi Radio', 'Kes
 function ukuranTeks(n) { n = +n || 0; return n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
 function formMateri(m) {
   m = m || {};
-  var tambah = '<label class="f">Berkas (PDF, Word, Excel, PowerPoint, gambar, zip, mp3/mp4 · maks. 10 MB)<input type="file" id="mf" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.odt,.ods,.odp,.rtf,.csv,.png,.jpg,.jpeg,.zip,.mp3,.mp4"></label>' + (m.nama ? '<div class="muted small">Berkas saat ini: ' + h(m.nama) + ' (' + ukuranTeks(m.ukuran) + '). Pilih berkas baru untuk mengganti.</div>' : '');
+  var tambah = '<label class="f">Berkas (PDF, Word, Excel, PowerPoint, gambar, zip, mp3/mp4 · maks. 100 MB)<input type="file" id="mf" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.odt,.ods,.odp,.rtf,.csv,.png,.jpg,.jpeg,.zip,.mp3,.mp4"></label>' + (m.nama ? '<div class="muted small">Berkas saat ini: ' + h(m.nama) + ' (' + ukuranTeks(m.ukuran) + '). Pilih berkas baru untuk mengganti.</div>' : '');
   var el = lapis(m.id ? 'Ubah materi' : 'Tambah materi', formHtml([['judul', 'Judul materi', 'text', 0, 1], ['kategori', 'Kategori', 'text', KAT_MATERI], ['deskripsi', 'Deskripsi singkat', 'textarea'], ['tautan', 'Tautan (opsional, mis. video YouTube)', 'url']], m, 'Simpan', tambah), false);
   kirimForm($('form', el), function (v) {
     if (m.id) v.id = m.id;
     var f = $('#mf', el).files[0];
-    if (f && f.size > 10 * 1048576) throw new Error('Ukuran berkas maksimal 10 MB.');
+    if (f && f.size > MATERI.MAKS) throw new Error('Ukuran berkas maksimal 100 MB.');
     if (!f && !m.nama && !v.tautan) throw new Error('Pilih berkas atau isi tautan materi.');
-    return (f ? keB64(f) : Promise.resolve(null)).then(function (b64) {
-      if (f) v.berkas = { nama: f.name, mime: f.type || 'application/octet-stream', b64: b64 };
+    var btn = $('[type=submit]', el);
+    return (f ? MATERI.unggah(f, function (i, n) { btn.textContent = 'Mengunggah ' + Math.round(i / n * 100) + '%…'; }) : Promise.resolve(null)).then(function (b) {
+      if (b) v.berkas = b;
+      btn.textContent = 'Menyimpan…';
       return T('materi.simpan', v);
     }).then(function () { tutupLapis(); toast('Materi tersimpan'); Router.render(true); });
   });
@@ -188,7 +190,7 @@ HAL.materi = {
       $('#ml', el).innerHTML = r.length ? r.map(function (x) {
         return '<div class="card materi"><div class="grow"><b>' + h(x.judul) + '</b>' + (x.kategori ? ' <span class="tag">' + h(x.kategori) + '</span>' : '') + (x.deskripsi ? '<p class="muted">' + h(x.deskripsi) + '</p>' : '') +
           '<div class="muted small">' + (x.nama ? h(x.nama) + ' · ' + ukuranTeks(x.ukuran) + ' · ' : '') + tgl(String(x.tgl).slice(0, 10)) + ' · ' + h(x.oleh) + '</div></div>' +
-          '<div class="row">' + (x.nama ? '<button class="btn kecil emas" data-a="unduh" data-id="' + h(x.id) + '">' + ik('down') + 'Unduh</button>' : '') + (x.tautan ? '<a class="btn kecil" href="' + h(x.tautan) + '" target="_blank" rel="noopener">Buka tautan</a>' : '') +
+          '<div class="row">' + (x.nama && MATERI.bisaLihat(x.nama) ? '<button class="btn kecil emas" data-a="buka" data-id="' + h(x.id) + '">' + ik('play') + 'Buka</button>' : '') + (x.nama ? '<button class="btn kecil" data-a="unduh" data-id="' + h(x.id) + '">' + ik('down') + 'Unduh</button>' : '') + (x.tautan ? '<a class="btn kecil" href="' + h(x.tautan) + '" target="_blank" rel="noopener">Buka tautan</a>' : '') +
           (p ? '<button class="ikon" data-a="ubah" data-id="' + h(x.id) + '" aria-label="Ubah">' + ik('edit') + '</button><button class="ikon" data-a="hapus" data-id="' + h(x.id) + '" aria-label="Hapus">' + ik('trash') + '</button>' : '') + '</div></div>';
       }).join('') : '<div class="card">' + kosong(semua.length ? 'Tidak ada materi yang cocok.' : 'Belum ada materi pelatihan.') + '</div>';
     }
@@ -197,7 +199,8 @@ HAL.materi = {
     $('#mk', el).onchange = function () { f.k = this.value; isi(); };
     aksiKlik(el, {
       tambah: function () { formMateri(); }, ubah: function (id) { formMateri(cari(semua, id)); },
-      unduh: function (id, b) { var t = b.innerHTML; b.disabled = true; b.textContent = 'Mengunduh…'; ambilBerkas('materi', id).then(function (r) { unduh(r.blob, r.nama); b.disabled = false; b.innerHTML = t; }, function (e) { b.disabled = false; b.innerHTML = t; galatUmum(e); }); },
+      buka: function (id) { MATERI.lihat(cari(semua, id)); },
+      unduh: function (id, b) { MATERI.unduh(cari(semua, id), b); },
       hapus: function (id) { var x = cari(semua, id); yakin('Hapus materi?', '"' + x.judul + '" dan berkasnya akan dihapus.', 'Hapus', function () { return T('materi.hapus', { id: id }); }); }
     });
   }
@@ -228,5 +231,6 @@ HAL.pengaturan = {
       $('button', box).onclick = function () { T('aset.hapus', { kunci: kunci }).then(function () { try { localStorage.removeItem('senkom_aset_' + kunci); } catch (e) { } return INFO.muat(); }).then(function () { toast('Dihapus'); segar(); }, galatUmum); };
     }
     kartuAset('lambang', 'Lambang kartu'); kartuAset('ttd', 'Tanda tangan');
+    if (KOM.kartuLogo) KOM.kartuLogo(el);
   }
 };

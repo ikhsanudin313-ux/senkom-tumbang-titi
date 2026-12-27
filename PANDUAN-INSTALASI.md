@@ -43,7 +43,7 @@ Menu **Manajemen Akun** → kartu **Logo aplikasi** → **Ganti logo** (PNG tran
 - **Pengaturan** (Ketua): ubah nama aplikasi (dua baris), nama penandatangan kartu, masa berlaku; unggah **Lambang kartu** dan **Tanda tangan** (PNG transparan).
 - **Anggota → Tambah/Ubah**: lengkapi tempat/tanggal lahir, golongan darah, jenis kelamin, jabatan; unggah **foto anggota** (latar merah) dan **foto KTA**. QR pada KTA dibaca otomatis dan dipakai di kartu baru; bila tidak terbaca, isi kolom QR manual (kosong = nomor KTA).
 - Ikon kartu di tabel anggota membuka kartu depan dan belakang; **Cetak / PDF** menyiapkan ukuran kartu (85,6 x 54 mm).
-- **Materi Pelatihan**: pengurus mengunggah PDF, Word, Excel, PowerPoint, gambar, zip, mp3/mp4 (maks. 10 MB) atau tautan; semua anggota dapat mengunduh.
+- **Materi Pelatihan**: pengurus mengunggah PDF, Word, Excel, PowerPoint, gambar, zip, mp3/mp4 (maks. 100 MB, dibuka langsung di aplikasi untuk PDF/gambar/Word/Excel/teks/audio/video) atau tautan; semua anggota dapat mengunduh.
 
 ## D. Pasang di HP
 Halaman masuk punya tombol **Pasang aplikasi ke HP**.
@@ -61,8 +61,14 @@ Mengubah kode backend: **Deploy → Kelola deployment → pensil → Versi baru*
 Mengubah frontend: naikkan `VERSI` di `sw.js` dan `?v=` di `index.html` + `sw.js`, lalu push.
 Jangan membagikan spreadsheet database dan jangan menambah editor proyek Apps Script sembarangan.
 
-## Memperbarui dari versi 1.0–1.4
+## Memperbarui dari versi 1.0–1.5
 1. Apps Script: ganti isi `Konfigurasi.gs`, `Db.gs`, `Api.gs`, `Modul.gs`, `Berkas.gs`, `Setup.gs`; tambah berkas baru `Bulanan.gs`, `Komunikasi.gs`, dan `Kartu.gs` (bila belum ada).
-2. Jalankan `setupAppEnvironment` sekali lagi (aman diulang; membuat tab baru `Pengaturan`, `Materi`, dan menambah kolom kartu di tab `Anggota`; pemicu penghangat menjadi tiap 1 menit).
+2. Jalankan `setupAppEnvironment` sekali lagi. Versi 1.6.0 membuat akun **admin**: catat username dan kata sandinya di Log eksekusi (hanya tampil sekali; lupa → jalankan `resetSandiAdmin`). Peran baru: Admin, Ketua, Sekretaris (pengaturan), Pengurus (operasional), Anggota; jabatan dan kecamatan bebas diisi di Manajemen Akun. (aman diulang; membuat tab baru `Pengaturan`, `Materi`, dan menambah kolom kartu di tab `Anggota`; pemicu penghangat menjadi tiap 1 menit).
 3. **Deploy → Kelola deployment → pensil → Versi baru**.
 4. Frontend: ganti isi folder dengan zip baru (simpan `js/config.js` Anda), lalu `git add .`, `git commit`, `git push`.
+
+
+## Versi 1.6.0
+- Peran Admin dan Pengurus; jabatan & kecamatan pada akun; hanya Admin/Ketua/Sekretaris mengakses Pengaturan.
+- Materi: unggah sampai 100 MB (berpotongan) dan tombol Buka.
+- Laporan Tahunan menjadi Laporan Kegiatan; "Rayon Tumbang Titi" mengikuti nama aplikasi; slide kegiatan: judul, foto, tanggal, deskripsi.
