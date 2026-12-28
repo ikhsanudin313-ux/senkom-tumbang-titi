@@ -68,6 +68,17 @@ Jangan membagikan spreadsheet database dan jangan menambah editor proyek Apps Sc
 4. Frontend: ganti isi folder dengan zip baru (simpan `js/config.js` Anda), lalu `git add .`, `git commit`, `git push`.
 
 
+## Versi 1.6.1
+- Laporan Kegiatan tanpa "Total kehadiran"; kecamatan: Tumbang Titi, Sungai Melayu Rayak, Pemahan, Nanga Tayap.
+- Hapus anggota (Admin, Ketua, Sekretaris) beserta fotonya.
+- Pratinjau PowerPoint dan Word lama (.doc, .ppt, .rtf, .odt, dll.) lewat konversi Drive; perlu `appsscript.json` dari paket 1.6.1.
+
+## Versi 1.6.1
+- Laporan Kegiatan tanpa "Total kehadiran"; kecamatan: Tumbang Titi, Sungai Melayu Rayak, Pemahan, Nanga Tayap.
+- Hapus anggota (Admin, Ketua, Sekretaris) beserta fotonya.
+- Pratinjau PowerPoint dan Word lama (.doc, .ppt, .rtf, .odt, dll.) lewat konversi Drive; perlu `appsscript.json` dari paket 1.6.1.
+- Materi: kartu daftar tidak bertumpuk lagi pada nama panjang.
+
 ## Versi 1.6.0
 - Peran Admin dan Pengurus; jabatan & kecamatan pada akun; hanya Admin/Ketua/Sekretaris mengakses Pengaturan.
 - Materi: unggah sampai 100 MB (berpotongan) dan tombol Buka.

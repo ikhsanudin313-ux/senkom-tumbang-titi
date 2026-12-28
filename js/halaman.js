@@ -1,6 +1,6 @@
 /* Halaman-halaman aplikasi. Setiap halaman: muat(q) → data yang dibutuhkan, gambar(el, data, q). */
 'use strict';
-var SATUAN = ['Tumbang Titi', 'Pemahan', 'Marau', 'Nanga Tayap', 'Air Upas', 'Manis Mata', 'Jelai Hulu', 'Sandai'];
+var SATUAN = ['Tumbang Titi', 'Sungai Melayu Rayak', 'Pemahan', 'Nanga Tayap'];
 var WARNA = ['#1e3a5f', '#ffc641', '#455f87', '#adc8f5', '#795900', '#74777f'];
 function tagStatus(s) { return '<span class="tag ' + (s === 'Aktif' ? 'ok' : s === 'Menunggu' ? 'warn' : 'off') + '">' + h(s) + '</span>'; }
 function kosong(t) { return '<div class="kosong">' + h(t) + '</div>'; }
@@ -209,7 +209,7 @@ HAL.anggota = {
   gambar: function (el, d, q) {
     var semua = d[0], p = Sesi.pengurus(), f = Router.ingat.anggota = Router.ingat.anggota || { q: '', s: '', hal: 0 };
     if (q.q !== undefined) { f.q = q.q; f.hal = 0; delete q.q; }
-    var satuan = SATUAN.concat(semua.map(function (x) { return x.satuan; })).filter(function (x, i, a) { return x && a.indexOf(x) === i; });
+    var satuan = SATUAN;
     el.innerHTML = '<div class="row between"><div class="row"><span class="tag">Total ' + semua.length + '</span><span class="tag warn">Menunggu ' + semua.filter(function (x) { return x.status === 'Menunggu'; }).length + '</span></div>' +
       (p ? '<div class="row"><button class="btn" data-a="impor">' + ik('up') + 'Impor</button><button class="btn emas" data-a="tambah">' + ik('plus') + 'Tambah Anggota</button></div>' : '') + '</div>' +
       '<div class="row"><input class="in grow" id="fq" type="search" placeholder="' + (p ? 'Cari nama, No. KTA/NIK, kecamatan…' : 'Cari nama, kecamatan…') + '" value="' + h(f.q) + '" style="min-width:180px;width:auto" aria-label="Cari"><select class="in" id="fs" style="width:auto" aria-label="Kecamatan"><option value="">Semua kecamatan</option>' + satuan.map(function (s) { return '<option' + (s === f.s ? ' selected' : '') + '>' + h(s) + '</option>'; }).join('') + '</select></div>' +
@@ -219,7 +219,7 @@ HAL.anggota = {
       var n = Math.max(1, Math.ceil(r.length / 25)); f.hal = Math.min(f.hal, n - 1);
       $('tbody', el).innerHTML = r.slice(f.hal * 25, f.hal * 25 + 25).map(function (x) {
         return '<tr><td><div class="orang"><span class="av">' + inisial(x.nama) + '</span><b>' + h(x.nama) + '</b></div></td>' + (p ? '<td>' + h(x.nrp_nik) + '</td>' : '') + '<td>' + h(x.satuan) + '</td>' + (p ? '<td>' + tgl(x.tgl_gabung) + '</td>' : '') + '<td>' + tagStatus(x.status) + '</td>' +
-          (p ? '<td><button class="ikon" data-a="ubah" data-id="' + h(x.id) + '" aria-label="Ubah ' + h(x.nama) + '">' + ik('edit') + '</button><button class="ikon" data-a="aktif" data-id="' + h(x.id) + '" aria-label="' + (x.status === 'Nonaktif' ? 'Aktifkan ' : 'Nonaktifkan ') + h(x.nama) + '">' + ik(x.status === 'Nonaktif' ? 'on' : 'off') + '</button></td>' : '') + '</tr>';
+          (p ? '<td><button class="ikon" data-a="ubah" data-id="' + h(x.id) + '" aria-label="Ubah ' + h(x.nama) + '">' + ik('edit') + '</button>' + (Sesi.pengatur() ? '<button class="ikon" data-a="hapus" data-id="' + h(x.id) + '" aria-label="Hapus ' + h(x.nama) + '">' + ik('trash') + '</button>' : '') + '<button class="ikon" data-a="aktif" data-id="' + h(x.id) + '" aria-label="' + (x.status === 'Nonaktif' ? 'Aktifkan ' : 'Nonaktifkan ') + h(x.nama) + '">' + ik(x.status === 'Nonaktif' ? 'on' : 'off') + '</button></td>' : '') + '</tr>';
       }).join('') || '<tr><td colspan="6">' + kosong('Tidak ada anggota yang cocok.') + '</td></tr>';
       $('#hlm', el).innerHTML = '<span class="muted">' + r.length + ' anggota · halaman ' + (f.hal + 1) + ' dari ' + n + '</span><span class="row"><button class="btn kecil" data-a="mundur"' + (f.hal ? '' : ' disabled') + '>Sebelumnya</button><button class="btn kecil" data-a="maju"' + (f.hal < n - 1 ? '' : ' disabled') + '>Berikutnya</button></span>';
     }
@@ -229,6 +229,7 @@ HAL.anggota = {
     aksiKlik(el, {
       tambah: function () { formAnggota(); }, impor: imporAnggota, ubah: function (id) { formAnggota(cari(semua, id)); },
       mundur: function () { f.hal--; isi(); }, maju: function () { f.hal++; isi(); },
+      hapus: function (id) { var x = cari(semua, id); yakin('Hapus anggota?', x.nama + ' beserta foto dan datanya akan dihapus permanen. Tidak bisa dibatalkan.', 'Ya, hapus', function () { return T('anggota.hapus', { id: id }).then(function () { Router.render(true); toast('Anggota dihapus'); }); }); },
       aktif: function (id) { var x = cari(semua, id), s = x.status === 'Nonaktif' ? 'Aktif' : 'Nonaktif'; yakin(s === 'Aktif' ? 'Aktifkan anggota' : 'Nonaktifkan anggota', x.nama + ' akan berstatus ' + s + '. Data tidak dihapus.', 'Ya, ubah status', function () { return T('anggota.status', { id: id, status: s }); }); }
     });
   }
@@ -413,14 +414,14 @@ HAL.laporan = {
   gambar: function (el, d) {
     d = d[0];
     el.innerHTML = '<div class="cetak-saja"><h1>Laporan Kegiatan ' + h(d.tahun) + '</h1><p>' + INFO.nama() + '</p></div><div class="row between cetak-hilang"><select class="in" id="th" style="width:auto" aria-label="Tahun">' + d.daftarTahun.map(function (t) { return '<option' + (t === d.tahun ? ' selected' : '') + '>' + h(t) + '</option>'; }).join('') + '</select><div class="row"><button class="btn" data-a="excel">' + ik('down') + 'Ekspor Excel</button><button class="btn utama" data-a="pdf">' + ik('file') + 'Cetak / PDF</button></div></div>' +
-      '<div class="g4">' + stat('Total kegiatan', d.kegiatan.length, 'cal') + stat('Anggota aktif saat ini', d.anggota, 'users') + stat('Total kehadiran', d.peserta, 'shield') + stat('Berkas dokumentasi', d.dokumentasi, 'img') + '</div>' +
+      '<div class="g3">' + stat('Total kegiatan', d.kegiatan.length, 'cal') + stat('Anggota aktif saat ini', d.anggota, 'users') + stat('Berkas dokumentasi', d.dokumentasi, 'img') + '</div>' +
       '<div class="dua"><div class="card"><h3>Kegiatan per bulan</h3>' + grafikBulan(d.perBulan, true) + '</div><div class="card stack"><h3>Jenis kegiatan</h3>' + donat(d.perJenis) + '</div></div>' +
       '<div class="card" style="padding:0;overflow:hidden"><div class="tabel"><table><thead><tr><th>Tanggal</th><th>Kegiatan</th><th>Lokasi</th><th>PJ</th><th>Peserta</th><th>Dok.</th></tr></thead><tbody>' + (d.kegiatan.map(function (k) { return '<tr><td>' + tgl(k.tanggal) + '</td><td><b>' + h(k.nama) + '</b><br><span class="muted small">' + h(k.jenis) + '</span></td><td>' + h(k.lokasi) + '</td><td>' + h(k.pj) + '</td><td>' + h(k.peserta) + '</td><td>' + k.dok + '</td></tr>'; }).join('') || '<tr><td colspan="6">' + kosong('Belum ada kegiatan pada tahun ini.') + '</td></tr>') + '</tbody></table></div></div>';
     $('#th', el).onchange = function () { location.hash = '#/laporan?tahun=' + this.value; };
     aksiKlik(el, {
       pdf: function () { window.print(); },
       excel: function () {
-        unduh(xlsx('Laporan ' + d.tahun, [['LAPORAN KEGIATAN TAHUN ' + d.tahun + ' - ' + INFO.nama() + ''], ['Total kegiatan', d.kegiatan.length], ['Anggota aktif', d.anggota], ['Total kehadiran', d.peserta], [], ['Tanggal', 'Nama kegiatan', 'Jenis', 'Lokasi', 'Penanggung jawab', 'Peserta', 'Dokumentasi']].concat(d.kegiatan.map(function (k) { return [k.tanggal, k.nama, k.jenis, k.lokasi, k.pj, +k.peserta || 0, k.dok]; }))), 'Laporan-Senkom-' + d.tahun + '.xlsx');
+        unduh(xlsx('Laporan ' + d.tahun, [['LAPORAN KEGIATAN TAHUN ' + d.tahun + ' - ' + INFO.nama() + ''], ['Total kegiatan', d.kegiatan.length], ['Anggota aktif', d.anggota], [], ['Tanggal', 'Nama kegiatan', 'Jenis', 'Lokasi', 'Penanggung jawab', 'Peserta', 'Dokumentasi']].concat(d.kegiatan.map(function (k) { return [k.tanggal, k.nama, k.jenis, k.lokasi, k.pj, +k.peserta || 0, k.dok]; }))), 'Laporan-Senkom-' + d.tahun + '.xlsx');
       }
     });
   }

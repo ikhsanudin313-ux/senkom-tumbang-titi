@@ -118,7 +118,7 @@ function bangunTahun(d, foto) {
   keg.forEach(function (k) { per[+String(k.tanggal).slice(5, 7) - 1]++; });
   var mx = Math.max.apply(null, per.concat([1])), tutup = baris('Pengurus Senkom Mitra Polri ' + INFO.judul().replace(/^Senkom\s*/i, '') + '\nTerima Kasih\nالحمد لله جزاكم الله خيرا\nوالسلام عليكم ورحمة الله وبركاته');
   s.push(slide('sampul', '<img class="lg" data-logo src="' + LOGO.src() + '" alt=""><h1>LAPORAN KEGIATAN</h1><h2>SENKOM MITRA POLRI</h2><div class="gar"></div><p class="wil">' + h(INFO.wilayah()) + '</p><p class="bln">Tahun ' + h(d.tahun) + '</p>'));
-  s.push(slide('rks', '<h2>RINGKASAN KEGIATAN ' + h(d.tahun) + '</h2><div class="rg"><div><b>' + keg.length + '</b><span>Total kegiatan</span></div><div><b>' + d.anggota + '</b><span>Anggota aktif</span></div><div><b>' + d.peserta + '</b><span>Total kehadiran</span></div><div><b>' + d.dokumentasi + '</b><span>Berkas dokumentasi</span></div></div>' +
+  s.push(slide('rks', '<h2>RINGKASAN KEGIATAN ' + h(d.tahun) + '</h2><div class="rg"><div><b>' + keg.length + '</b><span>Total kegiatan</span></div><div><b>' + d.anggota + '</b><span>Anggota aktif</span></div><div><b>' + d.dokumentasi + '</b><span>Berkas dokumentasi</span></div></div>' +
     '<div class="b12">' + per.map(function (n, i) { return '<div><s>' + (n || '') + '</s><i style="height:' + Math.round(n / mx * 70) + '%"></i><span>' + BLN3[i] + '</span></div>'; }).join('') + '</div>'));
   keg.forEach(function (k) { s.push(slideButir(butirDariKegiatan(k), { foto: foto })); });
   s.push(slide('penutup', '<img class="lg" data-logo src="' + LOGO.src() + '" alt="">' + '<p class="nm">' + h(tutup[0]) + '</p><h2>' + h(tutup[1]) + '</h2>' + tutup.slice(2).map(function (x) { return '<p class="ar" dir="auto">' + h(x) + '</p>'; }).join('')));
@@ -137,7 +137,7 @@ HAL.laporan = {
         lbThumb.then(function () { return fotoPenuh(el, $$('.ph[data-th]', el), function (n, total) { b.textContent = 'Menyiapkan foto ' + n + '/' + total; }); }).then(function () { b.disabled = false; b.innerHTML = t; window.print(); });
       },
       excel: function () {
-        unduh(xlsx('Laporan ' + d.tahun, [['LAPORAN KEGIATAN TAHUN ' + d.tahun + ' - ' + INFO.nama() + ''], ['Total kegiatan', d.kegiatan.length], ['Anggota aktif', d.anggota], ['Total kehadiran', d.peserta], [], ['Tanggal', 'Nama kegiatan', 'Jenis', 'Lokasi', 'Penanggung jawab', 'Peserta', 'Dokumentasi']].concat(d.kegiatan.map(function (k) { return [k.tanggal, k.nama, k.jenis, k.lokasi, k.pj, +k.peserta || 0, k.dok]; }))), 'Laporan-Senkom-' + d.tahun + '.xlsx');
+        unduh(xlsx('Laporan ' + d.tahun, [['LAPORAN KEGIATAN TAHUN ' + d.tahun + ' - ' + INFO.nama() + ''], ['Total kegiatan', d.kegiatan.length], ['Anggota aktif', d.anggota], [], ['Tanggal', 'Nama kegiatan', 'Jenis', 'Lokasi', 'Penanggung jawab', 'Peserta', 'Dokumentasi']].concat(d.kegiatan.map(function (k) { return [k.tanggal, k.nama, k.jenis, k.lokasi, k.pj, +k.peserta || 0, k.dok]; }))), 'Laporan-Senkom-' + d.tahun + '.xlsx');
       }
     });
   },

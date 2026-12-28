@@ -2,7 +2,7 @@
    Pustaka penampil (pdf.js, mammoth, SheetJS) dimuat hanya saat dibutuhkan. */
 (function () {
   'use strict';
-  BACA['materi.baca'] = 1; BACA['materi.potong'] = 1;
+  BACA['materi.baca'] = 1; BACA['materi.potong'] = 1; BACA['materi.pdf'] = 1;
   var POTONG = 3 * 1048576, MAKS = 100 * 1048576, simpan = {}, urut = [], lib = {};
 
   function acak() { var s = '', k = 'abcdefghijklmnopqrstuvwxyz0123456789'; for (var i = 0; i < 12; i++) s += k[Math.floor(Math.random() * k.length)]; return s; }
@@ -53,7 +53,7 @@
       var t = b.innerHTML; b.disabled = true;
       return MATERI.ambil(m.id, function (i, n) { b.textContent = n > 1 ? 'Mengunduh ' + i + '/' + n : 'Mengunduh…'; }).then(function (r) { unduh(r.blob, r.nama); }, galatUmum).then(function () { b.disabled = false; b.innerHTML = t; });
     },
-    bisaLihat: function (nama) { return ['pdf', 'png', 'jpg', 'jpeg', 'mp3', 'mp4', 'docx', 'xlsx', 'xls', 'csv', 'txt'].indexOf(ekstensi(nama)) >= 0; },
+    bisaLihat: function (nama) { return ['pdf', 'png', 'jpg', 'jpeg', 'mp3', 'mp4', 'docx', 'xlsx', 'xls', 'csv', 'txt', 'pptx', 'ppt', 'doc', 'rtf', 'odt', 'odp', 'ods'].indexOf(ekstensi(nama)) >= 0; },
     lihat: function (m) {
       var el = lapis(m.judul || m.nama, '<div class="lihat"><div class="lihat-st muted">Memuat…</div><div class="lihat-isi"></div></div><div class="row" style="margin-top:8px"><button type="button" class="btn kecil emas" data-unduh>' + ik('down') + 'Unduh</button></div>');
       el.classList.add('lebar', 'lihat-modal');
@@ -65,6 +65,13 @@
       function tanpaPratinjau() { st.className = 'lihat-st'; st.innerHTML = 'Jenis berkas <b>.' + h(ext) + '</b> belum bisa dibuka di dalam aplikasi. Silakan unduh lalu buka dengan aplikasi di HP/komputer Anda.'; }
       function bingkai(html) { var f = document.createElement('iframe'); f.setAttribute('sandbox', ''); f.className = 'lihat-bingkai'; f.srcdoc = '<meta charset="utf-8"><style>body{font:15px/1.55 system-ui,sans-serif;padding:14px;color:#222}img{max-width:100%}table{border-collapse:collapse}td,th{border:1px solid #bbb;padding:4px 8px}h2.sh{font-size:15px;margin:18px 0 6px}</style>' + html; isi.appendChild(f); }
       if (!MATERI.bisaLihat(m.nama)) { tanpaPratinjau(); return; }
+      if (['pptx', 'ppt', 'doc', 'rtf', 'odt', 'odp', 'ods'].indexOf(ext) >= 0) {
+        st.textContent = 'Menyiapkan pratinjau… (bisa beberapa detik)';
+        return API.panggil('materi.pdf', { id: m.id }, { diam: true }).then(function (r) {
+          if (mati) return;
+          return MATERI.pdf(dariB64(r.b64, 'application/pdf'), isi, function () { return mati; }, selesai);
+        }).catch(function (e) { if (!mati) { st.className = 'lihat-st galat'; st.textContent = (e && e.message) || 'Gagal menyiapkan pratinjau.'; } });
+      }
       MATERI.ambil(m.id, ket).then(function (r) {
         if (mati) return;
         var blob = r.blob;
