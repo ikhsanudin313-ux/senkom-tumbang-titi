@@ -44,7 +44,7 @@ var LOGO = {
   }
 };
 var INFO = {
-  awal: { nama1: 'SENKOM RAYON', nama2: 'TUMBANG TITI', kartu_org: 'SENTRA KOMUNIKASI MITRA POLRI', kartu_kode: 'D', kartu_kota: 'Jakarta', kartu_ttd_jabatan: 'KETUA DEWAN PEMBINA,', kartu_ttd_nama: '', kartu_tahun: '3' },
+  awal: { nama1: 'SENKOM RAYON', nama2: 'TUMBANG TITI', kartu_org: 'SENTRA KOMUNIKASI MITRA POLRI', kartu_kode: 'D', kartu_kota: 'Jakarta', kartu_ttd_jabatan: 'KETUA DEWAN PEMBINA,', kartu_ttd_nama: '', kartu_tahun: '3', teks_berjalan: '' },
   baca: function () { var o = {}, k; for (k in this.awal) o[k] = this.awal[k]; try { var t = JSON.parse(localStorage.getItem('senkom_info') || '{}'); for (k in t) if (t[k] !== '') o[k] = t[k]; } catch (e) { } return o; },
   s: function (k) { return this.baca()[k]; },
   nama: function () { var b = this.baca(); return b.nama1 + ' ' + b.nama2; },

@@ -211,7 +211,7 @@ HAL.pengaturan = {
   muat: function () { return []; },
   gambar: function (el) {
     var s = INFO.baca();
-    var daftar = [['nama1', 'Nama aplikasi - baris 1', 'text', 0, 1], ['nama2', 'Nama aplikasi - baris 2 (wilayah)', 'text', 0, 1], ['kartu_org', 'Nama organisasi di kartu', 'text'], ['kartu_kode', 'Kode kartu (huruf besar di kartu)', 'text'], ['kartu_kota', 'Kota penerbitan kartu', 'text'], ['kartu_ttd_jabatan', 'Jabatan penandatangan kartu', 'text'], ['kartu_ttd_nama', 'Nama penandatangan kartu', 'text'], ['kartu_tahun', 'Masa berlaku kartu (tahun)', 'number']];
+    var daftar = [['nama1', 'Nama aplikasi - baris 1', 'text', 0, 1], ['nama2', 'Nama aplikasi - baris 2 (wilayah)', 'text', 0, 1], ['kartu_org', 'Nama organisasi di kartu', 'text'], ['kartu_kode', 'Kode kartu (huruf besar di kartu)', 'text'], ['kartu_kota', 'Kota penerbitan kartu', 'text'], ['kartu_ttd_jabatan', 'Jabatan penandatangan kartu', 'text'], ['kartu_ttd_nama', 'Nama penandatangan kartu', 'text'], ['kartu_tahun', 'Masa berlaku kartu (tahun)', 'number'], ['teks_berjalan', 'Tulisan berjalan di beranda publik (kosongkan untuk memakai Informasi)', 'text']];
     el.innerHTML = '<div class="card"><h3>Nama aplikasi & kartu</h3><p class="muted small">Nama tampil di menu, halaman masuk, judul tab, dan laporan. Penandatangan dipakai pada kartu anggota.</p>' + formHtml(daftar, s, 'Simpan pengaturan') + '</div>' +
       '<div class="card"><h3>Gambar kartu</h3><p class="muted small">Lambang tampil di kiri atas kartu depan dan di kartu belakang. Tanda tangan ditaruh di atas nama penandatangan. PNG transparan paling bagus.</p><div class="g2x" id="aset"></div></div>';
     kirimForm($('form', el), function (v) {

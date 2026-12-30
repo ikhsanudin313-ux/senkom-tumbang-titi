@@ -25,7 +25,7 @@ function tampilBeranda() {
   clearInterval(PUB.timer);
   $('#app').innerHTML = '<div class="pub"><header class="pub-top"><div class="pub-brand"><img data-logo src="' + LOGO.src() + '" alt="Lambang"><div><b data-n1>' + h(INFO.s('nama1')) + '</b><b data-n2>' + h(INFO.s('nama2')) + '</b></div></div>' +
     '<div class="pub-act"><button class="btn kecil" id="pMasuk">Masuk</button><button class="btn kecil emas" id="pDaftar">Daftar</button></div></header>' +
-    '<main class="pub-isi"><section class="pub-hero"><span class="pub-live"><i></i>Dokumentasi kegiatan</span><h1>Kegiatan &amp; Dokumentasi</h1><p>Sentra Komunikasi Mitra Polri · <span data-nama>' + h(INFO.nama()) + '</span></p><div class="pub-angka" id="pAngka"></div></section>' +
+    '<main class="pub-isi"><section class="pub-hero"><span class="pub-live"><i></i>Dokumentasi kegiatan</span><h1>Kegiatan &amp; Dokumentasi</h1><p>SENKOM Mitra Polri ' + h(INFO.wilayah().toLowerCase().replace(/(^|\s)(\S)/g, function (m, a, c) { return a + c.toUpperCase(); })) + '</p><div class="pub-angka" id="pAngka"></div></section>' +
     '<div id="pTicker"></div><div id="pIsi"><div class="sk" style="height:320px"></div></div></main>' +
     '<footer class="pub-kaki">© ' + new Date().getFullYear() + ' <span data-nama>' + h(INFO.nama()) + '</span> · Senkom Mitra Polri<br><span class="muted small">Ingin ikut bergabung? <button class="tautan" id="pDaftar2">Daftar akun</button> — pendaftaran disetujui admin.</span></footer></div>';
   $('#pMasuk').onclick = function () { tampilMasuk(); };
@@ -39,7 +39,8 @@ function isiBeranda(d) {
   if (!$('#pIsi')) return;
   PUB.d = d; clearInterval(PUB.timer);
   $('#pAngka').innerHTML = [[d.angka.kegiatan, 'Kegiatan ' + d.tahun], [d.angka.anggota, 'Anggota aktif'], [d.angka.foto, 'Foto dokumentasi']].map(function (x) { return '<div><b>' + h(x[0]) + '</b><span>' + h(x[1]) + '</span></div>'; }).join('');
-  $('#pTicker').innerHTML = d.info.length ? '<div class="pub-tick"><span>INFORMASI</span><div class="mq"><div>' + d.info.concat(d.info).map(function (i) { return '<em>' + h(i.judul) + (i.isi ? ' — ' + h(i.isi.slice(0, 90)) : '') + '</em>'; }).join('') + '</div></div></div>' : '';
+  var teks = d.teks ? [d.teks] : d.info.map(function (i) { return i.judul + (i.isi ? ' — ' + i.isi.slice(0, 90) : ''); });
+  $('#pTicker').innerHTML = teks.length ? '<div class="pub-tick"><span>INFO</span><div class="mq"><div style="animation-duration:' + Math.max(14, Math.round(teks.join('').length / 5)) + 's">' + teks.map(function (t) { return '<em>' + h(t) + '</em>'; }).join('') + '</div></div></div>' : '';
   var kegF = d.kegiatan.filter(function (k) { return k.foto.length; });
   PUB.sorot = (kegF.length ? kegF : d.kegiatan).slice(0, 8); PUB.i = 0; PUB.f = 0;
   $('#pIsi').innerHTML = (d.kegiatan.length ? '<section class="pub-sorot card" id="pSorot"></section><h2 class="pub-h">Kegiatan terbaru</h2><div class="pub-daftar" id="pDaftarKeg"></div>' : '<div class="card">' + kosong('Belum ada kegiatan yang ditampilkan.') + '</div>');
