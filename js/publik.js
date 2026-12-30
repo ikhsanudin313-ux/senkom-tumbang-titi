@@ -21,11 +21,15 @@ var PUB = {
   }
 };
 
+function judulPub() {
+  var n = INFO.nama(); if (!/mitra\s+polri/i.test(n)) n = n.replace(/^senkom\s*/i, 'SENKOM Mitra Polri ');
+  return n.split(/\s+/).map(function (w, i) { return i === 0 && /^senkom$/i.test(w) ? 'SENKOM' : w.charAt(0).toUpperCase() + w.slice(1).toLowerCase(); }).join(' ');
+}
 function tampilBeranda() {
   clearInterval(PUB.timer);
   $('#app').innerHTML = '<div class="pub"><header class="pub-top"><div class="pub-brand"><img data-logo src="' + LOGO.src() + '" alt="Lambang"><div><b data-n1>' + h(INFO.s('nama1')) + '</b><b data-n2>' + h(INFO.s('nama2')) + '</b></div></div>' +
     '<div class="pub-act"><button class="btn kecil" id="pMasuk">Masuk</button><button class="btn kecil emas" id="pDaftar">Daftar</button></div></header>' +
-    '<main class="pub-isi"><section class="pub-hero"><span class="pub-live"><i></i>Dokumentasi kegiatan</span><h1>Kegiatan &amp; Dokumentasi</h1><p>SENKOM Mitra Polri ' + h(INFO.wilayah().toLowerCase().replace(/(^|\s)(\S)/g, function (m, a, c) { return a + c.toUpperCase(); })) + '</p><div class="pub-angka" id="pAngka"></div></section>' +
+    '<main class="pub-isi"><section class="pub-hero"><span class="pub-live"><i></i>Dokumentasi kegiatan</span><h1>Kegiatan &amp; Dokumentasi</h1><p>' + h(judulPub()) + '</p><div class="pub-angka" id="pAngka"></div></section>' +
     '<div id="pTicker"></div><div id="pIsi"><div class="sk" style="height:320px"></div></div></main>' +
     '<footer class="pub-kaki">© ' + new Date().getFullYear() + ' <span data-nama>' + h(INFO.nama()) + '</span> · Senkom Mitra Polri<br><span class="muted small">Ingin ikut bergabung? <button class="tautan" id="pDaftar2">Daftar akun</button> — pendaftaran disetujui admin.</span></footer></div>';
   $('#pMasuk').onclick = function () { tampilMasuk(); };
