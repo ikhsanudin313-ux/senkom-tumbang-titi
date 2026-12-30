@@ -67,7 +67,7 @@ var INFO = {
   }
 };
 var BACA = {};
-'batch auth.boot dash.data pengurus.list anggota.list kegiatan.list kegiatan.detail info.list suara.list laporan.data lapbul.data akun.list app.logo app.info aset.ambil materi.list chat.ringkas chat.list berkas.ambil berkas.thumbs'.split(' ').forEach(function (a) { BACA[a] = 1; });
+'batch auth.boot dash.data pengurus.list anggota.list kegiatan.list kegiatan.detail info.list suara.list laporan.data lapbul.data akun.list app.logo app.info publik.beranda publik.thumbs publik.foto aset.ambil materi.list chat.ringkas chat.list berkas.ambil berkas.thumbs'.split(' ').forEach(function (a) { BACA[a] = 1; });
 function Galat(code, message) { var e = new Error(message || 'Terjadi kesalahan.'); e.code = code || 'SERVER'; return e; }
 var API = {
   token: '',
@@ -303,7 +303,7 @@ function tandaiMenu() {
   document.title = m[1] + ' · ' + INFO.nama();
 }
 function lencana() { var e = $('#lonceng'), n = Sesi.boot && Sesi.boot.belumDibaca; if (e) { e.hidden = !n; e.textContent = n || ''; } }
-function keluar() { tutupLapis(); Sesi.hapus(); location.hash = ''; tampilMasuk(); }
+function keluar() { tutupLapis(); Sesi.hapus(); location.hash = ''; tampilBeranda(); }
 function menuAkun() {
   var el = lapis('Akun saya', '<p><b>' + h(Sesi.me.nama) + '</b><br><span class="muted">' + h(Sesi.me.username) + ' · ' + h(Sesi.me.peran) + '</span></p><button class="btn" id="gs">' + ik('key') + 'Ganti kata sandi</button><button class="btn bahaya" id="kl">' + ik('out') + 'Keluar</button>');
   $('#gs', el).onclick = function () { formGanti(lapis('Ganti kata sandi', isiGanti())); };
@@ -338,9 +338,10 @@ function tampilMasuk(pesan) {
   halamanMasuk('<form class="card" novalidate><img data-logo src="' + LOGO.src() + '" alt="Lambang"><div class="tengah"><h1>Masuk</h1><p class="muted"><span data-nama>' + h(INFO.nama()) + '</span><br>Portal Internal Senkom Mitra Polri</p></div>' +
     '<label class="f">Username<input class="in" name="username" autocomplete="username" autocapitalize="none" required></label>' +
     '<label class="f">Kata sandi<span class="sandi"><input class="in" name="sandi" type="password" autocomplete="current-password" required><button type="button" class="ikon" aria-label="Tampilkan kata sandi">' + ik('eye') + '</button></span></label>' +
-    '<label class="row"><input type="checkbox" name="ingat"> Tetap masuk di perangkat ini</label><div class="galat" role="alert"></div><button class="btn utama" type="submit">Masuk</button><p class="muted small tengah">Khusus personel berwenang. Aktivitas masuk dicatat.</p></form>' +
+    '<label class="row"><input type="checkbox" name="ingat"> Tetap masuk di perangkat ini</label><div class="galat" role="alert"></div><button class="btn utama" type="submit">Masuk</button><p class="muted small tengah">Khusus personel berwenang. Aktivitas masuk dicatat.</p><p class="tengah small"><button type="button" class="tautan" id="kBeranda">← Beranda</button> · <button type="button" class="tautan" id="kDaftar">Daftar akun baru</button></p></form>' +
     (jalanMandiri() ? '' : '<div class="pasang card"><b>Pasang aplikasi di HP</b><p class="muted small">Buka lebih cepat dari layar utama, tanpa Play Store.</p><button type="button" class="btn" id="pasangHP">' + ik('down') + ' Pasang aplikasi ke HP</button><div class="cara small muted" hidden></div></div>'));
   siapPasang();
+  $('#kBeranda').onclick = tampilBeranda; $('#kDaftar').onclick = formDaftar;
   var f = $('form'); if (pesan) $('.galat', f).textContent = pesan;
   $('.sandi button', f).onclick = function () { var i = f.sandi; i.type = i.type === 'password' ? 'text' : 'password'; };
   if (!CFG.GAS_URL || /GANTI/.test(CFG.GAS_URL)) $('.galat', f).textContent = 'Konfigurasi belum lengkap: isi URL /exec di js/config.js.';
@@ -401,7 +402,7 @@ window.addEventListener('DOMContentLoaded', function () {
   INFO.muat();
   var token = LS.get('token') || SS.get('token'), boot = null;
   try { boot = JSON.parse(LS.get('boot') || SS.get('boot') || 'null'); } catch (e) { }
-  if (!token) return tampilMasuk();
+  if (!token) return tampilBeranda();
   API.token = token;
   if (!boot) return Sesi.muatBoot().then(mulaiAplikasi, function (e) { if (e.code !== 'AUTH') tampilMasuk(e.message); });
   Sesi.terapkanBoot(boot); Data.pulihkan(); mulaiAplikasi();   // F5: tampil tanpa menunggu server

@@ -120,7 +120,7 @@ HAL.dashboard = {
   muat: function () { return [['dash.data', {}]]; },
   gambar: function (el, d) {
     d = d[0];
-    el.innerHTML = '<div class="hero"><div><small>Pusat Komando Operasional</small><h1>Selamat datang, ' + h(Sesi.me.nama) + '</h1><p>' + tgl(hariIni()) + '</p></div><div class="row">' +
+    el.innerHTML = (Sesi.boot && Sesi.boot.akunMenunggu ? '<a class="card" href="#/akun" style="display:block;border-left:4px solid var(--gold)"><b>' + Sesi.boot.akunMenunggu + ' pendaftaran akun menunggu persetujuan</b><br><span class="muted small">Ketuk untuk meninjau di Manajemen Akun.</span></a>' : '') + '<div class="hero"><div><small>Pusat Komando Operasional</small><h1>Selamat datang, ' + h(Sesi.me.nama) + '</h1><p>' + tgl(hariIni()) + '</p></div><div class="row">' +
       (Sesi.pengurus() ? '<a class="btn emas" href="#/kegiatan">' + ik('plus') + 'Catat Kegiatan</a>' : '') + '<a class="btn" href="#/suara">' + ik('mic') + 'Pesan Suara</a></div></div>' +
       '<div class="g4">' + stat('Anggota aktif', d.anggota, 'users', '#/anggota') + stat('Kegiatan ' + d.tahun, d.kegiatan, 'cal', '#/kegiatan') + stat('Informasi terbaru', d.info.length, 'mega', '#/informasi') + stat('Suara belum didengar', d.belumDibaca, 'mic', '#/suara') + '</div>' +
       '<div class="dua"><div class="stack"><div class="card"><h3>Kegiatan per bulan · ' + d.tahun + '</h3>' + grafikBulan(d.perBulan) + '</div>' +
@@ -252,7 +252,20 @@ HAL.kegiatan = {
     isi();
     saatChip(el, function (v) { tab = Router.ingat.kegiatan = v; isi(); });
     aksiKlik(el, {
-      baru: function () { formSimpan('Catat kegiatan', kolomKegiatan(), { tanggal: hariIni() }, 'kegiatan.simpan', true); },
+      baru: function () {
+        var fotoHtml = '<div class="f">Foto kegiatan (opsional)<label class="drop">' + ik('up') + '<br><b>Ketuk untuk memilih foto</b><br><span class="muted small" id="fotoNama">JPG, PNG, WEBP · bisa lebih dari satu · foto dikecilkan otomatis</span><input type="file" name="foto" multiple hidden accept="image/jpeg,image/png,image/webp"></label></div>';
+        var el = lapis('Catat kegiatan', formHtml(kolomKegiatan(), { tanggal: hariIni() }, 'Simpan', fotoHtml), true);
+        var fi = $('input[name=foto]', el);
+        fi.onchange = function () { $('#fotoNama', el).textContent = fi.files.length ? fi.files.length + ' foto dipilih' : 'JPG, PNG, WEBP · bisa lebih dari satu'; };
+        kirimForm($('form', el), function (v) {
+          var files = fi.files, kabar = document.createElement('span');
+          return T('kegiatan.simpan', v).then(function (r) {
+            tutupLapis(); toast('Kegiatan tersimpan');
+            if (!files.length) { Router.render(true); return; }
+            return unggahBerkas(r.id, files, kabar).then(function (n) { if (n) toast(n + ' foto terunggah'); Router.render(true); });
+          });
+        });
+      },
       ubah: function (id) { formSimpan('Ubah kegiatan', kolomKegiatan(), cari(semua, id), 'kegiatan.simpan', true); }
     });
   }
@@ -447,12 +460,12 @@ HAL.akun = {
   gambar: function (el, d) {
     var semua = d[0], f = Router.ingat.akun || '';
     var aktif = semua.filter(function (x) { return x.status === 'Aktif'; }).length;
-    el.innerHTML = '<div class="g3">' + stat('Total akun', semua.length, 'users') + stat('Aktif', aktif, 'on') + stat('Nonaktif', semua.length - aktif, 'off') + '</div><div class="row between"><select class="in" id="fp" style="width:auto" aria-label="Peran"><option value="">Semua peran</option>' + ['Admin', 'Ketua', 'Sekretaris', 'Pengurus', 'Anggota'].map(function (p) { return '<option' + (f === p ? ' selected' : '') + '>' + p + '</option>'; }).join('') + '</select><button class="btn emas" data-a="baru">' + ik('plus') + 'Buat akun</button></div><div class="card tabel"><table><thead><tr><th>Akun</th><th>Peran</th><th>Terakhir masuk</th><th>Status</th><th></th></tr></thead><tbody></tbody></table></div>';
+    el.innerHTML = '<div class="g3">' + stat('Total akun', semua.length, 'users') + stat('Aktif', aktif, 'on') + stat('Menunggu persetujuan', semua.filter(function (x) { return x.status === 'Menunggu'; }).length, 'bell') + '</div><div class="row between"><select class="in" id="fp" style="width:auto" aria-label="Peran"><option value="">Semua peran</option>' + ['Admin', 'Ketua', 'Sekretaris', 'Pengurus', 'Anggota'].map(function (p) { return '<option' + (f === p ? ' selected' : '') + '>' + p + '</option>'; }).join('') + '</select><button class="btn emas" data-a="baru">' + ik('plus') + 'Buat akun</button></div><div class="card tabel"><table><thead><tr><th>Akun</th><th>Peran</th><th>Terakhir masuk</th><th>Status</th><th></th></tr></thead><tbody></tbody></table></div>';
     function isi() {
       $('tbody', el).innerHTML = semua.filter(function (x) { return !f || x.peran === f; }).map(function (x) {
         var saya = x.id === Sesi.me.id, kunciAdmin = x.peran === 'Admin' && Sesi.me.peran !== 'Admin';
         var ket = [x.jabatan, x.kecamatan].filter(Boolean).join(' · ');
-        return '<tr><td><div class="orang"><span class="av">' + inisial(x.nama) + '</span><div><b>' + h(x.nama) + '</b><br><span class="muted small">' + h(x.username) + (ket ? ' · ' + h(ket) : '') + '</span></div></div></td><td><span class="tag ' + peranTag(x.peran) + '">' + h(x.peran) + '</span></td><td>' + (x.login ? tgl(x.login) : 'Belum pernah') + '</td><td>' + tagStatus(x.status) + '</td><td>' + (saya ? '<span class="muted small">Akun Anda</span>' : kunciAdmin ? '<span class="muted small">Hanya Admin</span>' : '<button class="btn kecil" data-a="ubah" data-id="' + h(x.id) + '">Ubah</button> <button class="btn kecil" data-a="status" data-id="' + h(x.id) + '">' + (x.status === 'Aktif' ? 'Nonaktifkan' : 'Aktifkan') + '</button> <button class="btn kecil" data-a="reset" data-id="' + h(x.id) + '">Reset sandi</button>') + '</td></tr>';
+        return '<tr><td><div class="orang"><span class="av">' + inisial(x.nama) + '</span><div><b>' + h(x.nama) + '</b><br><span class="muted small">' + h(x.username) + (ket ? ' · ' + h(ket) : '') + (x.no_hp ? ' · ' + h(x.no_hp) : '') + '</span></div></div></td><td><span class="tag ' + peranTag(x.peran) + '">' + h(x.peran) + '</span></td><td>' + (x.login ? tgl(x.login) : 'Belum pernah') + '</td><td>' + tagStatus(x.status) + '</td><td>' + (saya ? '<span class="muted small">Akun Anda</span>' : kunciAdmin ? '<span class="muted small">Hanya Admin</span>' : (x.status === 'Menunggu' ? '<button class="btn kecil emas" data-a="setuju" data-id="' + h(x.id) + '">Setujui</button> <button class="btn kecil" data-a="tolak" data-id="' + h(x.id) + '">Tolak</button> ' : '') + '<button class="btn kecil" data-a="ubah" data-id="' + h(x.id) + '">Ubah</button> <button class="btn kecil" data-a="status" data-id="' + h(x.id) + '">' + (x.status === 'Aktif' ? 'Nonaktifkan' : 'Aktifkan') + '</button> <button class="btn kecil" data-a="reset" data-id="' + h(x.id) + '">Reset sandi</button>') + '</td></tr>';
       }).join('');
     }
     isi();
@@ -466,6 +479,8 @@ HAL.akun = {
         var x = cari(semua, id), p = lapis('Ubah akun · ' + x.username, formAkun(x));
         kirimForm($('form', p), function (v) { v.id = id; return T('akun.ubah', v).then(function () { tutupLapis(p); Router.render(true); toast('Akun diperbarui'); }); });
       },
+      setuju: function (id) { var x = cari(semua, id); yakin('Setujui pendaftaran', 'Akun ' + x.username + ' (' + x.nama + ') akan bisa masuk sebagai Anggota.', 'Setujui', function () { return T('akun.status', { id: id, aktif: true }); }); },
+      tolak: function (id) { var x = cari(semua, id); yakin('Tolak pendaftaran', 'Pendaftaran ' + x.username + ' (' + x.nama + ') akan dihapus.', 'Tolak', function () { return T('akun.tolak', { id: id }); }); },
       status: function (id) { var x = cari(semua, id), a = x.status !== 'Aktif'; yakin(a ? 'Aktifkan akun' : 'Nonaktifkan akun', 'Akun ' + x.username + (a ? ' bisa masuk kembali.' : ' tidak bisa masuk lagi.'), 'Ya', function () { return T('akun.status', { id: id, aktif: a }); }); },
       reset: function (id) {
         var x = cari(semua, id), p = lapis('Reset kata sandi', '<p>Buat kata sandi sementara baru untuk <b>' + h(x.username) + '</b>?</p><div class="galat"></div><button class="btn bahaya" id="ya">Reset sandi</button>');
